@@ -2,8 +2,8 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import type { ReactNode } from 'react'
 import type { LibrarySort, LibraryView } from '@/lib/library/types'
+import { Icon, type IconName } from './Icon'
 
 export type SortOption = 'recent' | 'added' | 'alphabetical' | 'creator' | 'custom'
 export type ViewOption = 'compact' | 'list' | 'grid' | 'expand'
@@ -22,10 +22,10 @@ const SORT_ITEMS: readonly { id: SortOption; label: string }[] = [
   { id: 'creator', label: 'Criador' },
 ]
 
-const VIEW_ITEMS: readonly { id: ViewOption; title: string; icon: ReactNode }[] = [
-  { id: 'compact', title: 'Compact', icon: (<svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>) },
-  { id: 'list', title: 'Lista detalhada', icon: (<svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" /></svg>) },
-  { id: 'grid', title: 'Grade compacta', icon: (<svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /></svg>) },
+const VIEW_ITEMS: readonly { id: ViewOption; title: string; icon: IconName }[] = [
+  { id: 'compact', title: 'Compact', icon: 'menu' },
+  { id: 'list', title: 'Lista detalhada', icon: 'list' },
+  { id: 'grid', title: 'Grade compacta', icon: 'grid' },
 ]
 
 export function ClassificationMenu({ sort, view, onSortChange, onViewChange }: ClassificationMenuProps) {
@@ -47,11 +47,7 @@ export function ClassificationMenu({ sort, view, onSortChange, onViewChange }: C
     detailsRef.current?.removeAttribute('open')
   }
 
-  const summaryIcon = view === 'compact'
-    ? (<svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>)
-    : view === 'list'
-    ? (<svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" /></svg>)
-    : (<svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /></svg>)
+  const summaryIcon = <Icon name={VIEW_ITEMS.find((item) => item.id === view)?.icon ?? 'menu'} size="sm" />
 
   return (
     <details ref={detailsRef} className="group relative" aria-label="Classificação e visualização">
@@ -66,16 +62,7 @@ export function ClassificationMenu({ sort, view, onSortChange, onViewChange }: C
         aria-label="Abrir classificação e visualização"
       >
         {summaryIcon}
-        <svg
-          className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 flex-shrink-0 transition-transform duration-200 group-open:rotate-180 text-[var(--text-secondary)]"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2}
-          aria-hidden="true"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-        </svg>
+        <Icon name="chevronDown" size="sm" className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 transition-transform duration-200 group-open:rotate-180" />
       </summary>
       <div
         className="absolute top-full right-0 mt-1 rounded-xl shadow-elevation-2 py-1 z-[70] border border-outline-variant overflow-hidden"
@@ -105,9 +92,7 @@ export function ClassificationMenu({ sort, view, onSortChange, onViewChange }: C
               >
                 <span className="flex-1 truncate text-label-large" style={active ? { color: 'white' } : undefined}>{item.label}</span>
                 {active && (
-                  <svg className="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} style={{ color: 'white' }} aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                  </svg>
+                  <Icon name="check" size="sm" className="h-3.5 w-3.5" />
                 )}
               </button>
             )
@@ -136,7 +121,7 @@ export function ClassificationMenu({ sort, view, onSortChange, onViewChange }: C
                 aria-label={option.title}
                 style={active ? { color: 'white' } : undefined}
               >
-                {option.icon}
+                <Icon name={option.icon} size="md" />
               </button>
             )
           })}

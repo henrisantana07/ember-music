@@ -5,6 +5,7 @@ import type { ReactNode, RefObject } from 'react'
 import { motion, useAnimationControls } from 'motion/react'
 import { TRANSITION, rowStaggerDelay } from '@/lib/motion'
 import { Lottie } from '@/components/ui/LottieLazy'
+import { Icon } from '@/components/ui/Icon'
 
 interface CarouselState {
   /** Which edge freshly-revealed cards should arrive from. */
@@ -212,19 +213,9 @@ function Edge({ direction, onTravel }: EdgeProps) {
       >
         <span className="relative block h-5 w-5">
           {!drawn && (
-            <svg
-              className="absolute inset-0 h-full w-full"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2.5}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d={left ? 'M15 19l-7-7 7-7' : 'M9 5l7 7-7 7'}
-              />
-            </svg>
+            <span className="absolute inset-0 flex items-center justify-center">
+              <Icon name={left ? 'chevronLeft' : 'chevronRight'} size="md" strokeWidth={2.5} />
+            </span>
           )}
           {/* The animation is authored pointing left; the right-hand arrow is
               that same file mirrored, which also mirrors the direction it

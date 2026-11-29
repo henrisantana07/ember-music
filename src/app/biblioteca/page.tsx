@@ -21,6 +21,7 @@ import { Suspense } from 'react'
 import { LocalLibraryView } from '@/features/local-library/components/LocalLibraryView'
 import { LIBRARY_GRID } from '@/components/ui/grid'
 import { TrackListSkeleton } from '@/components/Skeleton'
+import { Icon } from '@/components/ui/Icon'
 
 type TabId = 'favoritos' | 'artistas' | 'playlists' | 'recentes' | 'local'
 
@@ -504,9 +505,7 @@ function BibliotecaContent() {
             onClick={() => setCreateModalOpen(true)}
             className="btn-primary text-label-large flex items-center gap-2 min-h-[48px] px-5"
           >
-            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 4v16m8-8H4" />
-            </svg>
+            <Icon name="plus" size="md" />
             Nova Playlist
           </button>
         )}
@@ -593,9 +592,9 @@ function BibliotecaContent() {
         <div className="flex min-w-0 flex-wrap items-center gap-3">
           {(activeTab === 'favoritos' || activeTab === 'recentes') && (
             <div role="search" className="relative w-full min-w-0 sm:w-64 md:w-72">
-              <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} style={{ color: 'var(--text-secondary)' }} aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
-              </svg>
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'var(--text-secondary)' }}>
+                <Icon name="search" size="md" />
+              </span>
               <input
                 type="text"
                 value={query}
@@ -613,9 +612,7 @@ function BibliotecaContent() {
                   className="absolute! right-1 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full inline-flex items-center justify-center transition-colors state-layer"
                   style={{ color: 'var(--text-secondary)' }}
                 >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
+                  <Icon name="close" size="sm" />
                 </button>
               )}
             </div>
@@ -639,9 +636,7 @@ function BibliotecaContent() {
           {activeTab === 'favoritos' && (
             tracks.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 gap-4">
-                <svg className="w-16 h-16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1} style={{ color: 'var(--text-disabled)' }}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                </svg>
+                <Icon name="heart" size="display" strokeWidth={1} style={{ color: 'var(--text-disabled)' }} />
                 <p className="text-lg font-medium" style={{ color: 'var(--text-secondary)' }}>Nenhum favorito ainda</p>
                 <button onClick={() => router.push('/buscar')} className="btn-primary text-label-large min-h-[48px] px-6">Descobrir músicas</button>
               </div>
@@ -660,9 +655,7 @@ function BibliotecaContent() {
           {activeTab === 'artistas' && (
             artists.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 gap-4">
-                <svg className="w-16 h-16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1} style={{ color: 'var(--text-disabled)' }}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
+                <Icon name="user" size="display" strokeWidth={1} style={{ color: 'var(--text-disabled)' }} />
                 <p className="text-lg font-medium" style={{ color: 'var(--text-secondary)' }}>Nenhum artista seguido ainda</p>
                 <button onClick={() => router.push('/buscar?tab=artistas')} className="btn-primary text-label-large min-h-[48px] px-6">Explorar artistas</button>
               </div>
@@ -710,9 +703,7 @@ function BibliotecaContent() {
           {activeTab === 'playlists' && (
             playlists.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 gap-4">
-                <svg className="w-16 h-16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1} style={{ color: 'var(--text-disabled)' }}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
-                </svg>
+                <Icon name="folder" size="display" strokeWidth={1} style={{ color: 'var(--text-disabled)' }} />
                 <p className="text-lg font-medium" style={{ color: 'var(--text-secondary)' }}>Nenhuma playlist criada</p>
                 <button
                   onClick={() => setCreateModalOpen(true)}
@@ -750,9 +741,7 @@ function BibliotecaContent() {
                         onClick={(e) => { e.stopPropagation(); handlePlayPlaylist(pl) }}
                         aria-label={`Tocar playlist ${pl.name}`}
                       >
-                        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                          <path d="M8 5v14l11-7z" />
-                        </svg>
+                        <Icon name="play" size="lg" />
                       </button>
                     </div>
                     <h3 className="font-semibold text-body-large truncate">{pl.name}</h3>
@@ -769,9 +758,7 @@ function BibliotecaContent() {
           {activeTab === 'recentes' && (
             history.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 gap-4">
-                <svg className="w-16 h-16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1} style={{ color: 'var(--text-disabled)' }}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
+                <Icon name="clock" size="display" strokeWidth={1} style={{ color: 'var(--text-disabled)' }} />
                 <p className="text-lg font-medium" style={{ color: 'var(--text-secondary)' }}>Nenhuma música tocada ainda</p>
                 <button onClick={() => router.push('/')} className="btn-primary text-label-large min-h-[48px] px-6">Comece a ouvir</button>
               </div>

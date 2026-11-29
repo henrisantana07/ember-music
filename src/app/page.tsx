@@ -27,6 +27,7 @@ import {
 import type { Track, Album, Artist, Genre } from '@/types/music'
 import { GenreArt } from '@/components/explore/GenreArt'
 import { SectionKawarp } from '@/components/ui/SectionKawarp'
+import { Icon } from '@/components/ui/Icon'
 import { extractDominantColor } from '@/lib/color/extractDominantColor'
 
 const GENRE_NAMES = ['pop', 'rock', 'electronic', 'jazz', 'hip hop', 'classical', 'reggae', 'blues', 'metal', 'folk', 'country', 'soul', 'punk', 'alternative', 'indie', 'r&b', 'latin', 'dance', 'ambient', 'funk']
@@ -371,7 +372,7 @@ function HomeContent() {
                 className="mt-5 inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 text-label-large font-semibold state-layer"
                 style={{ backgroundColor: 'var(--accent-solid)', color: 'var(--text-on-accent)' }}
               >
-                <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+                <Icon name="play" size="sm" />
                 Reproduzir
               </button>
             </div>

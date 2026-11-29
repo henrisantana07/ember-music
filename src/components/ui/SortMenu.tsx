@@ -2,6 +2,7 @@
 
 import { Button } from './Button'
 import { MenuPanel, MenuItem, MenuPresence, useMenu } from './Menu'
+import { Icon } from './Icon'
 
 export interface SortOption<T extends string> {
   value: T
@@ -30,13 +31,9 @@ export function SortMenu<T extends string>({ options, value, onChange, label = '
         aria-label={`${label}: ${current?.label ?? ''}. Alterar ordenação`}
         {...menu.triggerProps}
       >
-        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3" />
-        </svg>
+        <Icon name="sort" size="md" />
         {label}: {current?.label ?? '—'}
-        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-        </svg>
+        <Icon name="chevronDown" size="sm" />
       </Button>
 
       <MenuPresence open={menu.open}>

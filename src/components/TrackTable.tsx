@@ -12,6 +12,7 @@ import { useConfirmAnimation } from '@/lib/motion-hooks'
 import { PlaylistModal } from '@/components/PlaylistModal'
 import { Skeleton } from '@/components/Skeleton'
 import { IconButton } from '@/components/ui/IconButton'
+import { Icon } from '@/components/ui/Icon'
 import { EmptyState } from '@/components/ui/states'
 import { MenuPanel, MenuPresence, useMenu } from '@/components/ui/Menu'
 import { MenuAddToPlaylistItem, MenuShareItem, MenuArtistItem, MenuRemoveItem } from '@/components/TrackMenuItems'
@@ -156,9 +157,7 @@ function SortHeader({
         className={`inline-flex items-center gap-1 text-label-large font-semibold transition-colors state-layer rounded py-1 min-h-[48px] ${active ? 'text-[var(--accent-solid)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
       >
         {label}
-        <svg className={`w-4 h-4 transition-transform ${active && dir === 'desc' ? 'rotate-180' : ''} ${active ? 'opacity-100' : 'opacity-30'}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" />
-        </svg>
+        <Icon name="arrowUp" size="sm" className={`transition-transform ${active && dir === 'desc' ? 'rotate-180' : ''} ${active ? 'opacity-100' : 'opacity-30'}`} />
       </button>
     </th>
   )
@@ -283,7 +282,7 @@ export function TrackTable({
                     ) : (
                       <>
                         <span className="group-hover:hidden">{index + 1}</span>
-                        <svg className="hidden group-hover:block w-6 h-6" style={{ color: 'var(--accent-solid)' }} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+                        <span className="hidden group-hover:inline-flex" style={{ color: 'var(--accent-solid)' }}><Icon name="play" size="lg" /></span>
                       </>
                     )}
                   </button>
@@ -364,7 +363,7 @@ export function TrackTable({
                 {isPlayingThis ? (
                   <span className="animate-waveform justify-center w-4" aria-hidden="true"><span /><span /><span /></span>
                 ) : (
-                  <svg className="h-5 w-5 text-[var(--text-on-accent)]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+                  <Icon name="play" size="md" className="text-[var(--text-on-accent)]" />
                 )}
               </span>
             </button>

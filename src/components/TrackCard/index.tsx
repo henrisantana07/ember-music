@@ -10,6 +10,7 @@ import { confirmPopProps, cardVariants, whileTap, TRANSITION } from '@/lib/motio
 import { useConfirmAnimation } from '@/lib/motion-hooks'
 import { PlaylistModal } from '@/components/PlaylistModal'
 import { IconButton } from '@/components/ui/IconButton'
+import { Icon } from '@/components/ui/Icon'
 import { CoverImage } from '@/components/ui/CoverImage'
 import { cleanDisplayTitle } from '@/lib/clean-title'
 
@@ -97,15 +98,7 @@ export function TrackCard({ track, tracks, user, index }: TrackCardProps) {
               outlineColor: 'var(--accent-solid)',
             }}
           >
-            {isPlayingThis ? (
-              <svg className="h-6 w-6 sm:h-7 sm:w-7" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M6 4h4v16H6zM14 4h4v16h-4z" />
-              </svg>
-            ) : (
-              <svg className="h-6 w-6 sm:h-7 sm:w-7" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M8 5v14l11-7z" />
-              </svg>
-            )}
+            <Icon name={isPlayingThis ? 'pause' : 'play'} size="lg" className="sm:scale-110" />
           </motion.button>
         </div>
 
@@ -129,9 +122,7 @@ export function TrackCard({ track, tracks, user, index }: TrackCardProps) {
                 label={`Adicionar ${track.name} à playlist`}
                 onClick={(e) => { e.stopPropagation(); setPlaylistOpen(true) }}
               >
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-                </svg>
+                <Icon name="plus" size="md" />
               </IconButton>
             )}
             {user && (
