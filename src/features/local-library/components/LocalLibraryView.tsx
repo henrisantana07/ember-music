@@ -1,7 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
 import { FolderOpen, FolderClosed, Link2, Music, MoreVertical, X } from 'lucide-react'
+import { drawerVariants, scrimVariants } from '@/lib/motion'
 import { useLocalLibrary } from '@/features/local-library/hooks/use-local-library'
 import { LocalLibraryHeader } from '@/features/local-library/components/LocalLibraryHeader'
 import { LocalTrackList } from '@/features/local-library/components/LocalTrackList'
@@ -273,8 +275,24 @@ export function LocalLibraryView() {
   const [trackSort, setTrackSort] = useState<'title' | 'artist' | 'album' | 'duration' | 'added'>('added')
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null)
   const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [mobileFoldersOpen, setMobileFoldersOpen] = useState(false)
   const [reconnectingFolderId, setReconnectingFolderId] = useState<string | null>(null)
   const [reconnectMessage, setReconnectMessage] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!mobileFoldersOpen) return
+    const scroller = document.querySelector<HTMLElement>('.main-container')
+    const previous = scroller?.style.overflowY
+    if (scroller) scroller.style.overflowY = 'hidden'
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileFoldersOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      if (scroller) scroller.style.overflowY = previous ?? ''
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [mobileFoldersOpen])
 
   const handleReconnect = async (folderId: string) => {
     setReconnectingFolderId(folderId)
@@ -332,8 +350,16 @@ export function LocalLibraryView() {
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
           <button
+            onClick={() => setMobileFoldersOpen(true)}
+            className="md:hidden h-12 w-12 inline-flex items-center justify-center rounded-full hover:bg-[var(--bg-elevated)] transition-colors state-layer"
+            style={{ color: 'var(--text-secondary)' }}
+            aria-label="Abrir pastas"
+          >
+            <FolderOpen className="w-5 h-5" />
+          </button>
+          <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="h-12 w-12 inline-flex items-center justify-center rounded-full hover:bg-[var(--bg-elevated)] transition-colors state-layer"
+            className="hidden md:inline-flex h-12 w-12 items-center justify-center rounded-full hover:bg-[var(--bg-elevated)] transition-colors state-layer"
             style={{ color: 'var(--text-secondary)' }}
             aria-label={sidebarOpen ? 'Fechar painel de pastas' : 'Abrir painel de pastas'}
           >
@@ -343,10 +369,65 @@ export function LocalLibraryView() {
         </div>
       </div>
 
+      {/* Mobile: as pastas viram um drawer, não uma coluna fixa de 288px. */}
+      <AnimatePresence>
+        {mobileFoldersOpen && (
+          <motion.div
+            key="local-scrim"
+            className="fixed inset-0 z-[80] bg-scrim md:hidden"
+            variants={scrimVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            onClick={() => setMobileFoldersOpen(false)}
+          />
+        )}
+        {mobileFoldersOpen && (
+          <motion.aside
+            key="local-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Pastas da biblioteca local"
+            style={{ paddingTop: 'var(--safe-top)', paddingBottom: 'var(--safe-bottom)' }}
+            className="fixed left-0 top-0 bottom-0 z-[90] flex w-[85vw] max-w-[320px] flex-col bg-[var(--bg-surface)] shadow-2xl md:hidden"
+            variants={drawerVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+          >
+            <div className="flex items-center justify-between h-16 px-4 flex-none border-b border-outline-variant">
+              <span className="text-body-large font-semibold">Pastas</span>
+              <button
+                onClick={() => setMobileFoldersOpen(false)}
+                className="h-12 w-12 inline-flex items-center justify-center rounded-full state-layer"
+                style={{ color: 'var(--text-primary)' }}
+                aria-label="Fechar pastas"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="flex-1 min-h-0">
+              <FolderSidebar
+                folders={folders}
+                selectedFolderId={selectedFolderId}
+                onSelectFolder={(id) => { setSelectedFolderId(id); setMobileFoldersOpen(false) }}
+                getTracksByFolder={getTracksByFolder}
+                onReconnect={handleReconnect}
+                onRemove={async (folderId) => {
+                  await removeFolder(folderId)
+                  if (selectedFolderId === folderId) setSelectedFolderId(null)
+                }}
+                reconnectingFolderId={reconnectingFolderId}
+              />
+            </div>
+          </motion.aside>
+        )}
+      </AnimatePresence>
+
       <div className="flex gap-4">
         {sidebarOpen && (
           <aside
-            className="w-72 flex-shrink-0 transition-all duration-300"
+            className="hidden w-72 flex-shrink-0 transition-all duration-300 md:block"
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderRight: '1px solid var(--border)',

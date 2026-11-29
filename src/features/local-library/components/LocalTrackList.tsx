@@ -2,6 +2,7 @@
 
 import { usePlayerStore } from '@/lib/store'
 import { useLocalPlayer } from '@/features/local-library/hooks/use-local-player'
+import { Music } from 'lucide-react'
 import type { LocalMusicFile } from '@/features/local-library/types'
 import { formatDuration } from '@/lib/spotify'
 import { TrackActionsMenu } from '@/features/local-library/components/TrackActionsMenu'
@@ -24,7 +25,8 @@ export function LocalTrackList({ tracks }: LocalTrackListProps) {
   }
 
   return (
-    <div className="overflow-x-auto">
+    <>
+    <div className="hidden overflow-x-auto md:block">
       <table className="w-full text-body-medium table-fixed">
         <thead>
           <tr className="text-label-large font-semibold " style={{ color: 'var(--text-disabled)' }}>
@@ -82,5 +84,45 @@ export function LocalTrackList({ tracks }: LocalTrackListProps) {
         </tbody>
       </table>
     </div>
+
+    {/* Mobile: a tabela comprimiria o título; cada arquivo vira uma linha com
+        capa, título em duas linhas, artista/duração e ações à direita. */}
+    <div className="md:hidden" role="list" aria-label="Músicas locais">
+      {tracks.map((track, index) => (
+        <div
+          key={track.id}
+          role="listitem"
+          onClick={() => handlePlay(track, tracks)}
+          className={`flex items-center gap-3 border-b border-outline-variant/40 px-4 py-3 ${track.missing ? 'opacity-50' : ''}`}
+        >
+          <div className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-[var(--shape-small)]">
+            {track.artwork ? (
+              <img src={track.artwork} alt="" className="h-full w-full object-cover" loading="lazy" />
+            ) : (
+              <div className="h-full w-full flex items-center justify-center" style={{ backgroundColor: 'var(--bg-elevated)' }}>
+                <Music className="w-6 h-6" style={{ color: 'var(--text-disabled)' }} />
+              </div>
+            )}
+            <span className="absolute inset-0 flex items-center justify-center bg-black/35">
+              <svg className="h-5 w-5 text-[var(--text-on-accent)]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+            </span>
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="line-clamp-2 font-semibold text-body-large leading-snug">
+              {track.missing && <span className="mr-1" style={{ color: 'var(--error)' }}>⚠</span>}
+              {track.title}
+            </p>
+            <p className="mt-0.5 truncate text-body-medium" style={{ color: 'var(--text-secondary)' }}>{track.artist || 'Artista desconhecido'}</p>
+            <p className="mt-0.5 text-body-small" style={{ color: 'var(--text-disabled)' }}>
+              {index + 1} · {track.duration > 0 ? formatDuration(Math.floor(track.duration)) : '--:--'}
+            </p>
+          </div>
+          <div onClick={(e) => e.stopPropagation()} className="flex-shrink-0">
+            <TrackActionsMenu track={track} allTracks={tracks} />
+          </div>
+        </div>
+      ))}
+    </div>
+    </>
   )
 }
