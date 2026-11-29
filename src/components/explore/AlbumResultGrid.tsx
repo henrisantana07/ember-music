@@ -9,6 +9,7 @@ import type { Json } from '@/types/database'
 import { CoverImage } from '@/components/ui/CoverImage'
 import { CATALOG_GRID } from '@/components/ui/grid'
 import Link from 'next/link'
+import { Icon } from '@/components/ui/Icon'
 
 interface AlbumResultGridProps {
   albums: Album[]
@@ -150,13 +151,9 @@ export function AlbumResultGrid({ albums, loading, maxItems }: AlbumResultGridPr
                   {isSaving ? (
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                   ) : isSaved ? (
-                    <svg className="w-6 h-6" viewBox="0 0 24 24" stroke="white" strokeWidth={2.5} fill="none" strokeLinecap="round">
-                      <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
-                    </svg>
+                    <Icon name="check" size="lg" className="text-white" strokeWidth={2.5} />
                   ) : (
-                    <svg className="w-6 h-6" viewBox="0 0 24 24" stroke="white" strokeWidth={2.5} fill="none" strokeLinecap="round">
-                      <path d="M12 4v16m8-8H4" />
-                    </svg>
+                    <Icon name="plus" size="lg" className="text-white" strokeWidth={2.5} />
                   )}
                 </button>
               </div>

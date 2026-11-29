@@ -20,6 +20,7 @@ import { TrackProgress } from '@/components/Player/TrackProgress'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Shuffle, SkipBack, SkipForward, Repeat, Repeat1, Play, Pause, Maximize, Minimize, Music, Heart } from 'lucide-react'
+import { Icon } from '@/components/ui/Icon'
 
 export function Player() {
   /* Referência compartilhada: a hero e o rodapé fazem seek no MESMO `<audio>`. */
@@ -413,14 +414,10 @@ export function Player() {
       {sleepRemaining && (
         <div className="fixed right-4 z-50 flex items-center gap-2 rounded-xl px-4 py-2 text-body-medium shadow-elevation-3"
           style={{ bottom: 'var(--toast-bottom)', backgroundColor: 'var(--bg-elevated)', color: 'var(--text-secondary)' }}>
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
+          <Icon name="clock" size="sm" />
           {sleepRemaining}
           <button onClick={() => setSleepTimer(null)} className="h-8 w-8 inline-flex items-center justify-center rounded-full hover:text-primary state-layer" aria-label="Cancelar sleep timer">
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <Icon name="close" size="sm" />
           </button>
         </div>
       )}
@@ -574,9 +571,7 @@ export function Player() {
             title="Adicionar à playlist"
             aria-label="Adicionar à playlist"
           >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-            </svg>
+            <Icon name="plus" size="md" />
           </button>
 
           <PlaylistModal open={playlistOpen} onClose={() => setPlaylistOpen(false)} track={currentTrack} />
@@ -664,9 +659,7 @@ export function Player() {
             aria-label="Alternar fila"
             aria-pressed={queueVisible}
           >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h10M4 18h13" />
-            </svg>
+            <Icon name="list" size="md" />
           </button>
 
           {/* Botão combinado "tela cheia + player expandido". Substituiu os dois
@@ -697,9 +690,7 @@ export function Player() {
           <SleepTimerDropdown />
 
           <div className="items-center gap-1.5 flex">
-            <svg className="w-5 h-5" style={{ color: 'var(--text-secondary)' }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-            </svg>
+            <Icon name="volume" size="md" />
             <input type="range" min={0} max={1} step={0.01} value={volume}
               onChange={(e) => setVolume(parseFloat(e.target.value))}
               aria-label="Volume"
@@ -734,9 +725,7 @@ function SleepTimerDropdown() {
         aria-label="Sleep timer"
         aria-haspopup="menu"
         aria-expanded={open}>
-        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-        </svg>
+        <Icon name="clock" size="md" />
       </button>
 
       <AnimatePresence>

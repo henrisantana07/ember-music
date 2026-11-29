@@ -25,6 +25,7 @@ import { useFavoritesSync, useFavoritesStore, useEnsureFavorites, useIsFavorite 
 import { PlaylistModal } from '@/components/PlaylistModal'
 import { Modal } from '@/components/ui/Modal'
 import { AlertDialog } from '@/components/ui/AlertDialog'
+import { Icon } from '@/components/ui/Icon'
 import { Snackbar } from '@/components/ui/Snackbar'
 import { useMenu, MenuPanel, MenuPresence } from '@/components/ui/Menu'
 import type { Track } from '@/types/music'
@@ -203,9 +204,7 @@ export function TrackActionsMenu({ track, allTracks }: TrackActionsMenuProps) {
         title="Mais opções"
         aria-label={`Mais opções para ${track.title}`}
       >
-        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} style={{ color: 'var(--text-disabled)' }}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v.01M12 12v.01M12 19v.01" />
-        </svg>
+        <Icon name="moreVertical" size="md" />
       </button>
 
       <MenuPresence open={menu.open}>

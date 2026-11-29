@@ -12,6 +12,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { popoverVariants } from '@/lib/motion'
 import { useSidebarStore } from '@/lib/sidebar-store'
 import { useLibraryPreferences } from '@/hooks/use-library-preferences'
+import { Icon } from '@/components/ui/Icon'
 
 export function Topbar() {
   const [showDropdown, setShowDropdown] = useState(false)
@@ -167,9 +168,7 @@ export function Topbar() {
             aria-label="Fechar busca"
             title="Fechar busca"
           >
-            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <Icon name="close" size="md" />
           </button>
           <form
             onSubmit={(e) => {
@@ -203,9 +202,7 @@ export function Topbar() {
             aria-label="Buscar"
             title="Buscar"
           >
-            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
+            <Icon name="search" size="md" />
           </button>
         </div>
       )}
@@ -222,9 +219,7 @@ export function Topbar() {
           aria-expanded={!sidebarCollapsed}
           title={sidebarCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
         >
-          <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z" />
-          </svg>
+          <Icon name="menu" size="md" />
         </button>
         <img src="/branding/icon.svg" alt="" className="w-24 h-20 object-cover pointer-events-none" style={{ filter: 'drop-shadow(0 0 8px rgba(255,106,0,0.4))' }} />
         <Link href="/" className="whitespace-nowrap text-lg font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
@@ -241,23 +236,13 @@ export function Topbar() {
           title="Início"
           className="inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors state-layer text-[var(--text-primary)] hover:bg-state-hover hover:text-[var(--text-secondary)]"
         >
-          <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={pathname === '/' ? 2.5 : 2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-          </svg>
+          <Icon name="home" size="md" strokeWidth={pathname === '/' ? 2.5 : 2} />
         </Link>
         <form onSubmit={handleSearch} className="relative min-w-0 flex-1">
           <div className="relative">
-            <svg
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none"
-              style={{ color: 'var(--text-disabled)' }}
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-              aria-hidden="true"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'var(--text-disabled)' }}>
+              <Icon name="search" size="sm" />
+            </span>
             <input
               ref={inputRef}
               type="text"
@@ -290,9 +275,7 @@ export function Topbar() {
                 className="absolute right-[2rem] top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center transition-colors hover:bg-white/10"
                 style={{ color: 'var(--text-secondary)' }}
               >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
+                <Icon name="close" size="sm" />
               </button>
             )}
             <button
@@ -311,9 +294,7 @@ export function Topbar() {
               className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full inline-flex items-center justify-center transition-colors hover:bg-white/10"
               style={{ color: pathname === '/buscar' ? 'var(--text-primary)' : 'var(--text-secondary)' }}
             >
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={pathname === '/buscar' ? 2.5 : 2} aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10zM16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36z" />
-              </svg>
+              <Icon name="compass" size="sm" strokeWidth={pathname === '/buscar' ? 2.5 : 2} />
             </button>
           </div>
           <SearchSuggestions
@@ -340,9 +321,7 @@ export function Topbar() {
           aria-label="Buscar"
           title="Buscar"
         >
-          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
+          <Icon name="search" size="md" />
         </button>
         <button
           onClick={() => router.back()}
@@ -351,9 +330,7 @@ export function Topbar() {
           title="Voltar"
           aria-label="Voltar"
         >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-          </svg>
+          <Icon name="chevronLeft" size="md" />
         </button>
         <button
           onClick={() => window.history.forward()}
@@ -362,9 +339,7 @@ export function Topbar() {
           title="Avançar"
           aria-label="Avançar"
         >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-          </svg>
+          <Icon name="chevronRight" size="md" />
         </button>
         <div className="relative" ref={dropdownRef}>
           {user ? (

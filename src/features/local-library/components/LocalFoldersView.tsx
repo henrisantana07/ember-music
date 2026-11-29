@@ -4,6 +4,7 @@ import { useLocalLibrary } from '@/features/local-library/hooks/use-local-librar
 import { useLocalPlayer } from '@/features/local-library/hooks/use-local-player'
 import { FolderOpen, Music, Trash2, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
+import { Icon } from '@/components/ui/Icon'
 
 interface LocalFoldersViewProps {
   filter?: 'all' | 'tracks' | 'albums' | 'artists' | 'folders'
@@ -17,9 +18,7 @@ export function LocalFoldersView({ filter = 'all' }: LocalFoldersViewProps) {
   if (folders.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-16 gap-4">
-        <svg className="w-16 h-16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1} style={{ color: 'var(--text-disabled)' }}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
-        </svg>
+        <Icon name="folderOpen" size="display" strokeWidth={1} />
         <p className="text-lg font-medium" style={{ color: 'var(--text-secondary)' }}>Nenhuma pasta adicionada</p>
         <p className="text-sm" style={{ color: 'var(--text-disabled)' }}>Clique em "Adicionar pasta" para começar</p>
       </div>

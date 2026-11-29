@@ -12,6 +12,7 @@ import { confirmPopProps } from '@/lib/motion'
 import { useConfirmAnimation } from '@/lib/motion-hooks'
 import { PlaylistModal } from '@/components/PlaylistModal'
 import { CoverImage } from '@/components/ui/CoverImage'
+import { Icon } from '@/components/ui/Icon'
 import { cleanDisplayTitle } from '@/lib/clean-title'
 
 interface TopResultCardProps {
@@ -65,11 +66,7 @@ export function TopResultCard({ track }: TopResultCardProps) {
               className="flex items-center gap-2 rounded-full min-h-[48px] px-6 text-label-large font-bold state-layer"
               style={{ background: 'linear-gradient(135deg, var(--accent-from), var(--accent-to))', color: 'var(--bg-base)' }}
             >
-              {isActive && isPlaying ? (
-                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>
-              ) : (
-                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
-              )}
+              <Icon name={isActive && isPlaying ? 'pause' : 'play'} size="md" />
               {isActive && isPlaying ? 'Pausar' : 'Tocar'}
             </button>
             {user && (
@@ -100,7 +97,7 @@ export function TopResultCard({ track }: TopResultCardProps) {
               className="h-12 w-12 inline-flex items-center justify-center rounded-full hover:bg-state-pressed transition-colors state-layer"
               style={{ color: 'var(--text-disabled)' }}
             >
-              <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="12" cy="19" r="1.5" /></svg>
+              <Icon name="moreVertical" size="lg" />
             </button>
             {menuOpen && (
               <div className="relative">

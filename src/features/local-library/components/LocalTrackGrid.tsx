@@ -6,6 +6,7 @@ import type { LocalMusicFile } from '@/features/local-library/types'
 import { formatDuration } from '@/lib/spotify'
 import { TrackActionsMenu } from '@/features/local-library/components/TrackActionsMenu'
 import { LIBRARY_GRID } from '@/components/ui/grid'
+import { Icon } from '@/components/ui/Icon'
 
 interface LocalTrackGridProps {
   tracks: LocalMusicFile[]
@@ -47,9 +48,7 @@ export function LocalTrackGrid({ tracks }: LocalTrackGridProps) {
                 />
               ) : (
                 <div className="w-full h-full rounded-md flex items-center justify-center" style={{ backgroundColor: 'var(--bg-elevated)' }}>
-                  <svg className="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} style={{ color: 'var(--text-disabled)' }}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 002-2v8a2 2 0 002 2z" />
-                  </svg>
+                  <Icon name="music" size="xl" strokeWidth={1.5} />
                 </div>
               )}
               <div
@@ -66,15 +65,7 @@ export function LocalTrackGrid({ tracks }: LocalTrackGridProps) {
                 aria-label={isActive && isPlaying ? `Pausar ${track.title}` : `Tocar ${track.title}`}
                 aria-pressed={isActive && isPlaying}
               >
-                {isActive && isPlaying ? (
-                  <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M6 4h4v16H6zM14 4h4v16h-4z" />
-                  </svg>
-                ) : (
-                  <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M8 5v14l11-7z" />
-                  </svg>
-                )}
+                <Icon name={isActive && isPlaying ? 'pause' : 'play'} size="lg" />
               </button>
               {track.missing && (
                 <div className="absolute top-2 right-2 p-1.5 rounded-full" style={{ backgroundColor: 'var(--error)' }}>

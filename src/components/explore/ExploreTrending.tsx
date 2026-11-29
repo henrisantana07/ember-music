@@ -11,6 +11,7 @@ import { createClient } from '@/lib/supabase/client'
 import { PlaylistModal } from '@/components/PlaylistModal'
 import { IconButton } from '@/components/ui/IconButton'
 import { cleanDisplayTitle } from '@/lib/clean-title'
+import { Icon } from '@/components/ui/Icon'
 
 interface ExploreTrendingProps {
   userLabel: string
@@ -43,13 +44,7 @@ function TrendingColumn({ tracks, label, subtitle }: { tracks: Track[]; label: s
               <div className="w-12 h-12 rounded-md overflow-hidden flex-shrink-0 relative">
                 <img src={track.image} alt="" className="w-full h-full object-cover" loading="lazy" />
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                  <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
-                    {isActive && isPlaying ? (
-                      <path d="M6 4h4v16H6zM14 4h4v16h-4z" />
-                    ) : (
-                      <path d="M8 5v14l11-7z" />
-                    )}
-                  </svg>
+                  <Icon name={isActive && isPlaying ? 'pause' : 'play'} size="md" className="text-white" />
                 </div>
               </div>
               <div className="w-8 text-center flex-shrink-0 group-hover:hidden">
@@ -70,9 +65,7 @@ function TrendingColumn({ tracks, label, subtitle }: { tracks: Track[]; label: s
                 onClick={(e) => { e.stopPropagation(); setPlaylistTrack(track) }}
                 className="flex-shrink-0"
               >
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-                </svg>
+                <Icon name="plus" size="md" />
               </IconButton>
             </div>
           )

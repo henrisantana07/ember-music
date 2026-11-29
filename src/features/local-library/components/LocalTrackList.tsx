@@ -2,7 +2,7 @@
 
 import { usePlayerStore } from '@/lib/store'
 import { useLocalPlayer } from '@/features/local-library/hooks/use-local-player'
-import { Music } from 'lucide-react'
+import { Icon } from '@/components/ui/Icon'
 import type { LocalMusicFile } from '@/features/local-library/types'
 import { formatDuration } from '@/lib/spotify'
 import { TrackActionsMenu } from '@/features/local-library/components/TrackActionsMenu'
@@ -50,7 +50,7 @@ export function LocalTrackList({ tracks }: LocalTrackListProps) {
                 <td className="text-right pr-3 py-3 text-body-medium" style={{ color: track.missing ? 'var(--error)' : 'var(--text-disabled)' }}>
                   <span className="group-hover:hidden">{track.missing ? '⚠' : index + 1}</span>
                   <span className="hidden group-hover:inline-flex h-12 w-12 items-center justify-center" style={{ color: 'var(--accent-solid)' }}>
-                    <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+                    <Icon name="play" size="lg" />
                   </span>
                 </td>
                 <td className="pr-3 py-3">
@@ -58,9 +58,7 @@ export function LocalTrackList({ tracks }: LocalTrackListProps) {
                     <img src={track.artwork} alt="" className="w-14 h-14 rounded-md object-cover" loading="lazy" />
                   ) : (
                     <div className="w-14 h-14 rounded-md flex items-center justify-center" style={{ backgroundColor: 'var(--bg-elevated)' }}>
-                      <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} style={{ color: 'var(--text-disabled)' }}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                      </svg>
+                      <Icon name="music" size="lg" strokeWidth={1.5} />
                     </div>
                   )}
                 </td>
@@ -100,11 +98,11 @@ export function LocalTrackList({ tracks }: LocalTrackListProps) {
               <img src={track.artwork} alt="" className="h-full w-full object-cover" loading="lazy" />
             ) : (
               <div className="h-full w-full flex items-center justify-center" style={{ backgroundColor: 'var(--bg-elevated)' }}>
-                <Music className="w-6 h-6" style={{ color: 'var(--text-disabled)' }} />
+                <Icon name="music" size="lg" />
               </div>
             )}
             <span className="absolute inset-0 flex items-center justify-center bg-black/35">
-              <svg className="h-5 w-5 text-[var(--text-on-accent)]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+              <Icon name="play" size="md" className="text-[var(--text-on-accent)]" />
             </span>
           </div>
           <div className="min-w-0 flex-1">

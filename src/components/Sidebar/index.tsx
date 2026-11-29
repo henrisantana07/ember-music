@@ -16,6 +16,7 @@ import { usePinnedPlaylists } from '@/hooks/use-pinned-playlists'
 import { AnimatePresence, motion } from 'motion/react'
 import { scrimVariants, drawerVariants, TRANSITION } from '@/lib/motion'
 import { FilterChip } from '@/components/ui/FilterChip'
+import { Icon } from '@/components/ui/Icon'
 import { ClassificationMenu } from '@/components/ui/ClassificationMenu'
 import { IconButton } from '@/components/ui/IconButton'
 import { CoverImage } from '@/components/ui/CoverImage'
@@ -142,9 +143,7 @@ function ItemCover({
         style={{ background: 'linear-gradient(135deg, var(--accent-from), var(--accent-to))' }}
         aria-hidden="true"
       >
-        <svg className={size === 'row' ? 'w-5 h-5' : 'w-8 h-8'} viewBox="0 0 24 24" fill="currentColor" style={{ color: 'var(--bg-base)' }}>
-          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-        </svg>
+        <Icon name="heart" size={size === 'row' ? 'md' : 'xl'} style={{ color: 'var(--bg-base)' }} />
       </span>
     )
   }
@@ -502,9 +501,7 @@ export default function Sidebar() {
               >
                 <span className="relative w-14 h-14 flex-shrink-0 inline-flex items-center justify-center">
                   {item.type === 'liked' ? (
-                    <svg className="w-10 h-10" viewBox="0 0 24 24" fill="currentColor" style={{ color: "var(--accent-solid)" }}>
-                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-                    </svg>
+                    <Icon name="heart" size="xl" style={{ color: 'var(--accent-solid)' }} />
                   ) : item.imageUrl && item.track ? (
                     <button
                       type="button"
@@ -522,16 +519,14 @@ export default function Sidebar() {
                           className="flex h-7 w-7 items-center justify-center rounded-full shadow-lg"
                           style={{ background: 'var(--accent-solid)', color: 'var(--bg-base)' }}
                         >
-                          <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+                          <Icon name="play" size="sm" className="h-3.5 w-3.5" />
                         </span>
                       </span>
                     </button>
                   ) : item.imageUrl ? (
                     <CoverImage src={item.imageUrl} alt="" className={`w-14 h-14 object-cover ${item.type === "artist" ? "rounded-full" : "rounded-md"}`} />
                   ) : (
-                    <svg className="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
-                    </svg>
+                    <Icon name="music" size="xl" strokeWidth={1.5} />
                   )}
                   {(item.type === 'liked' || isPinned(item.id)) && (
                     <span className="absolute top-0 right-0">
@@ -562,9 +557,7 @@ export default function Sidebar() {
               size="md"
               onClick={() => setCreateModalOpen(true)}
             >
-              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14M5 12h14" />
-              </svg>
+              <Icon name="plus" size="md" />
             </IconButton>
           </div>
 
@@ -586,9 +579,7 @@ export default function Sidebar() {
               className="flex items-center gap-2 rounded-full px-3 h-8 max-w-[210px] flex-1 min-w-0 outline-none border border-[var(--outline-variant)] focus-within:border-[var(--accent-from)] transition-colors"
               style={{ backgroundColor: '#2c2620' }}
             >
-              <svg className="w-4 h-4 flex-shrink-0 pointer-events-none" style={{ color: 'var(--text-disabled)' }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
+              <Icon name="search" size="sm" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -764,9 +755,7 @@ export default function Sidebar() {
                 <span> Music</span>
               </Link>
               <button onClick={() => setDrawerOpen(false)} className="h-12 w-12 inline-flex items-center justify-center rounded-lg hover:bg-state-hover transition-colors duration-200 state-layer" aria-label="Fechar menu">
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ color: 'var(--text-primary)' }}>
-                  <path strokeLinecap="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
+                <Icon name="close" size="md" />
               </button>
             </div>
 

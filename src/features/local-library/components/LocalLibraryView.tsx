@@ -13,6 +13,7 @@ import { SortMenu } from '@/components/ui/SortMenu'
 import { SegmentedToggle } from '@/components/ui/SegmentedToggle'
 import { Modal } from '@/components/ui/Modal'
 import { AlertDialog } from '@/components/ui/AlertDialog'
+import { Icon } from '@/components/ui/Icon'
 import { Snackbar } from '@/components/ui/Snackbar'
 import { TrackListSkeleton } from '@/components/Skeleton'
 
@@ -470,20 +471,12 @@ export function LocalLibraryView() {
                     {
                       value: 'list',
                       ariaLabel: 'Exibir como lista',
-                      icon: (
-                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-                        </svg>
-                      ),
+                      icon: <Icon name="list" size="md" />,
                     },
                     {
                       value: 'grid',
                       ariaLabel: 'Exibir como grade',
-                      icon: (
-                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                          <path d="M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z" />
-                        </svg>
-                      ),
+                      icon: <Icon name="grid" size="md" />,
                     },
                   ]}
                 />
@@ -493,9 +486,7 @@ export function LocalLibraryView() {
 
           {tracksToShow.length === 0 && (
             <div className="flex flex-col items-center justify-center py-16 gap-4">
-              <svg className="w-16 h-16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1} style={{ color: 'var(--text-disabled)' }}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
-              </svg>
+              <Icon name="music" size="display" strokeWidth={1} />
               <p className="text-lg font-medium" style={{ color: 'var(--text-secondary)' }}>
                 {selectedFolderId ? 'Nenhuma música nesta pasta' : 'Nenhuma música encontrada'}
               </p>

@@ -5,6 +5,7 @@ import type { Track } from '@/types/music'
 import { TrackCard } from '@/components/TrackCard'
 import { useUser } from '@/hooks/use-user'
 import { CATALOG_GRID } from '@/components/ui/grid'
+import { Icon } from '@/components/ui/Icon'
 
 interface ExploreNoResultsProps {
   query: string
@@ -26,16 +27,7 @@ export function ExploreNoResults({ query, activeFilterCount, onClearFilters }: E
   return (
     <div className="space-y-8">
       <div className="flex flex-col items-center py-12 text-center">
-        <svg
-          className="w-16 h-16 mb-4"
-          style={{ color: 'var(--text-disabled)' }}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={1.2}
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607zM10 6v3m0 3h.01" />
-        </svg>
+        <Icon name="search" size="display" strokeWidth={1.2} className="mb-4" />
         <h2 className="text-xl font-bold mb-1">Nenhum resultado para &ldquo;{query}&rdquo;</h2>
         <p className="text-body-medium" style={{ color: 'var(--text-secondary)' }}>
           Verifique a ortografia ou tente termos mais gerais.
