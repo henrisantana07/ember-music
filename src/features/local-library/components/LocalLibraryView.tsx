@@ -12,6 +12,7 @@ import { ControlToolbar } from '@/components/ui/ControlToolbar'
 import { SortMenu } from '@/components/ui/SortMenu'
 import { SegmentedToggle } from '@/components/ui/SegmentedToggle'
 import { Modal } from '@/components/ui/Modal'
+import { AlertDialog } from '@/components/ui/AlertDialog'
 import { Snackbar } from '@/components/ui/Snackbar'
 import { TrackListSkeleton } from '@/components/Skeleton'
 
@@ -149,40 +150,23 @@ function FolderTreeItem({
         </Modal>
       )}
 
-      {confirmRemoveOpen && (
-        <Modal open={confirmRemoveOpen} onClose={() => setConfirmRemoveOpen(false)} title="Remover pasta">
-          <p className="text-body-medium mb-4" style={{ color: 'var(--text-secondary)' }}>
-            Remover <strong style={{ color: 'var(--text-primary)' }}>{folder.name}</strong> da biblioteca? As faixas desta pasta sairão da lista — os arquivos no seu disco não serão apagados.
-          </p>
-          <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setConfirmRemoveOpen(false)}
-              className="min-h-[48px] px-5 text-label-large rounded-lg"
-              style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}
-            >
-              Cancelar
-            </button>
-            <button
-              type="button"
-              onClick={async () => {
-                setRemoving(true)
-                try {
-                  await onRemove(folder.id)
-                } finally {
-                  setRemoving(false)
-                  setConfirmRemoveOpen(false)
-                }
-              }}
-              disabled={removing}
-              className="min-h-[48px] px-5 text-label-large rounded-lg disabled:opacity-50"
-              style={{ backgroundColor: 'var(--error)', color: 'white' }}
-            >
-              {removing ? 'Removendo…' : 'Remover'}
-            </button>
-          </div>
-        </Modal>
-      )}
+      <AlertDialog
+        open={confirmRemoveOpen}
+        onClose={() => setConfirmRemoveOpen(false)}
+        title="Remover pasta?"
+        description={`Remover “${folder.name}” da biblioteca? As faixas sairão da lista, mas os arquivos no seu disco não serão apagados.`}
+        actionLabel="Remover pasta"
+        onAction={async () => {
+          setRemoving(true)
+          try {
+            await onRemove(folder.id)
+          } finally {
+            setRemoving(false)
+            setConfirmRemoveOpen(false)
+          }
+        }}
+        isLoading={removing}
+      />
     </div>
   )
 }

@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { panelVariants, scrimVariants } from '@/lib/motion'
 import { IconButton } from './IconButton'
+import { Icon } from './Icon'
 
 interface ModalProps {
   open: boolean
@@ -76,9 +77,7 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-sm', l
                 label="Fechar"
                 onClick={onClose}
               >
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
+                <Icon name="close" size="md" />
               </IconButton>
             </div>
             {children}

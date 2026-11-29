@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 import { Toggle } from '@/components/Settings/Toggle'
 import { Slider } from '@/components/Settings/Slider'
 import { FilterChip } from '@/components/ui/FilterChip'
+import { AlertDialog } from '@/components/ui/AlertDialog'
 import type { User } from '@supabase/supabase-js'
 
 type Section = 'perfil' | 'aparencia' | 'reproducao' | 'notificacoes'
@@ -587,55 +588,29 @@ export default function ConfiguracoesPage() {
                 </div>
               </div>
 
-              {/* Delete modal */}
-              {deleteModalOpen && (
-                <div className="fixed inset-0 z-[80] flex items-center justify-center bg-scrim" onClick={() => setDeleteModalOpen(false)}>
-                  <div
-                    className="p-6 rounded-xl max-w-sm w-full mx-4"
-                    style={{ backgroundColor: 'var(--bg-elevated)' }}
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <h3 className="text-lg font-bold mb-2">Excluir conta</h3>
-                    <p className="text-body-medium mb-4" style={{ color: 'var(--text-secondary)' }}>
-                      Esta ação é irreversível. Digite <strong>EXCLUIR</strong> para confirmar.
-                    </p>
-                    <input
-                      type="text"
-                      value={deleteConfirm}
-                      onChange={(e) => setDeleteConfirm(e.target.value)}
-                      placeholder="Digite EXCLUIR"
-                      className="w-full min-h-[48px] px-4 rounded-lg border text-body-large mb-4 "
-                      style={{
-                        backgroundColor: 'var(--bg-surface)',
-                        borderColor: 'var(--bg-elevated)',
-                        color: 'var(--text-primary)',
-                      }}
-                    />
-                    <div className="flex gap-2 justify-end">
-                      <button
-                        onClick={() => { setDeleteModalOpen(false); setDeleteConfirm('') }}
-                        className="min-h-[48px] px-5 text-label-large rounded-lg"
-                        style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}
-                      >
-                        Cancelar
-                      </button>
-                      <button
-                        onClick={handleDeleteAccount}
-                        disabled={deleteConfirm !== 'EXCLUIR'}
-                        className="min-h-[48px] px-5 text-label-large rounded-lg"
-                        style={{
-                          backgroundColor: deleteConfirm === 'EXCLUIR' ? 'var(--error)' : 'var(--bg-surface)',
-                          color: deleteConfirm === 'EXCLUIR' ? '#fff' : 'var(--text-disabled)',
-                          cursor: deleteConfirm === 'EXCLUIR' ? 'pointer' : 'not-allowed',
-                          opacity: deleteConfirm === 'EXCLUIR' ? 1 : 0.4,
-                        }}
-                      >
-                          Confirmar exclusão
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
+              <AlertDialog
+                open={deleteModalOpen}
+                onClose={() => { setDeleteModalOpen(false); setDeleteConfirm('') }}
+                title="Excluir conta?"
+                description="Sua conta, playlists e histórico serão removidos permanentemente. Esta ação não pode ser desfeita. Digite EXCLUIR para confirmar."
+                actionLabel="Excluir conta"
+                onAction={handleDeleteAccount}
+                isActionDisabled={deleteConfirm !== 'EXCLUIR'}
+              >
+                <input
+                  type="text"
+                  value={deleteConfirm}
+                  onChange={(e) => setDeleteConfirm(e.target.value)}
+                  placeholder="Digite EXCLUIR"
+                  aria-label="Digite EXCLUIR para confirmar"
+                  className="w-full min-h-[48px] px-4 rounded-lg border text-body-large"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--outline-variant)',
+                    color: 'var(--text-primary)',
+                  }}
+                />
+              </AlertDialog>
             </section>
           )}
 

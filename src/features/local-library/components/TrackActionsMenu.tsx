@@ -24,6 +24,7 @@ import { useUser } from '@/hooks/use-user'
 import { useFavoritesSync, useFavoritesStore, useEnsureFavorites, useIsFavorite } from '@/lib/favorites-store'
 import { PlaylistModal } from '@/components/PlaylistModal'
 import { Modal } from '@/components/ui/Modal'
+import { AlertDialog } from '@/components/ui/AlertDialog'
 import { Snackbar } from '@/components/ui/Snackbar'
 import { useMenu, MenuPanel, MenuPresence } from '@/components/ui/Menu'
 import type { Track } from '@/types/music'
@@ -267,32 +268,15 @@ export function TrackActionsMenu({ track, allTracks }: TrackActionsMenuProps) {
         </Modal>
       )}
 
-      {confirmRemoveOpen && (
-        <Modal open={confirmRemoveOpen} onClose={() => setConfirmRemoveOpen(false)} title="Remover da biblioteca">
-          <p className="text-body-medium mb-4" style={{ color: 'var(--text-secondary)' }}>
-            Remover <strong style={{ color: 'var(--text-primary)' }}>{track.title}</strong> da biblioteca local? O arquivo no seu disco não será apagado.
-          </p>
-          <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setConfirmRemoveOpen(false)}
-              className="min-h-[48px] px-5 text-label-large rounded-lg"
-              style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}
-            >
-              Cancelar
-            </button>
-            <button
-              type="button"
-              onClick={confirmRemove}
-              disabled={removing}
-              className="min-h-[48px] px-5 text-label-large rounded-lg disabled:opacity-50"
-              style={{ backgroundColor: 'var(--error)', color: 'white' }}
-            >
-              {removing ? 'Removendo…' : 'Remover'}
-            </button>
-          </div>
-        </Modal>
-      )}
+      <AlertDialog
+        open={confirmRemoveOpen}
+        onClose={() => setConfirmRemoveOpen(false)}
+        title="Remover da biblioteca?"
+        description={`“${track.title}” sairá da biblioteca local. O arquivo no seu disco não será apagado.`}
+        actionLabel="Remover faixa"
+        onAction={confirmRemove}
+        isLoading={removing}
+      />
 
       <Snackbar
         open={snack !== null}
