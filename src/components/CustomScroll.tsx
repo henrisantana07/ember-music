@@ -56,16 +56,27 @@ export function CustomScroll({
     el.addEventListener('scroll', onScroll, { passive: true })
     let ro: ResizeObserver | null = null
     let mo: MutationObserver | null = null
+    let raf = 0
     if (typeof ResizeObserver !== 'undefined') {
       ro = new ResizeObserver(updateThumb)
       ro.observe(el)
     }
     if (typeof MutationObserver !== 'undefined') {
-      mo = new MutationObserver(updateThumb)
+      /* O Flip do GSAP escreve `style.transform` em cada frame. Sem coalescer,
+         cada mutação dispara uma leitura de layout e um setState — N vezes
+         por frame para N linhas animadas. Um rAF por frame resolve. */
+      mo = new MutationObserver(() => {
+        if (raf) return
+        raf = requestAnimationFrame(() => {
+          raf = 0
+          updateThumb()
+        })
+      })
       mo.observe(el, { childList: true, subtree: true, attributes: true })
     }
     return () => {
       el.removeEventListener('scroll', onScroll)
+      if (raf) cancelAnimationFrame(raf)
       ro?.disconnect()
       mo?.disconnect()
     }

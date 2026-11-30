@@ -19,4 +19,17 @@ import { useGSAP } from '@gsap/react'
  */
 gsap.registerPlugin(Flip, useGSAP)
 
+/**
+ * Preferência do usuário no momento da interação.
+ *
+ * Consulta pontual — não um `matchMedia()` persistente — porque o Flip é um
+ * evento único, não uma configuração de breakpoint que precise de setup e
+ * cleanup por contexto (cujo `revert()` poderia devolver os offsets do
+ * "First" aos elementos).
+ */
+export function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
 export { gsap, Flip, useGSAP }

@@ -15,7 +15,7 @@ import { useLibraryPreferences } from '@/hooks/use-library-preferences'
 import { usePinnedPlaylists } from '@/hooks/use-pinned-playlists'
 import { AnimatePresence, motion } from 'motion/react'
 import { scrimVariants, drawerVariants, TRANSITION } from '@/lib/motion'
-import { gsap, Flip, useGSAP } from '@/lib/gsap'
+import { Flip, useGSAP, prefersReducedMotion } from '@/lib/gsap'
 import { FilterChip } from '@/components/ui/FilterChip'
 import { Icon } from '@/components/ui/Icon'
 import { ClassificationMenu } from '@/components/ui/ClassificationMenu'
@@ -429,29 +429,29 @@ export default function Sidebar() {
    * isso cada handler que altera a lista chama isto antes de `setState`.
    * `Flip.getState` força qualquer flip em curso a completar, o que também
    * resolve reordenações rápidas em sequência sem estado visual preso.
-   *
-   * Reduced motion: ligação direta à media query — o Flip é um evento único,
-   * não uma configuração de breakpoint que justifique um `matchMedia`
-   * persistente (que revertendo o contexto poderia devolver os offsets do
-   * "First" aos rows).
    */
   function captureFlipState() {
     const container = libraryListRef.current
-    if (!container || typeof window === 'undefined') return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!container || prefersReducedMotion()) return
     const rows = container.querySelectorAll<HTMLElement>('[data-flip-id]')
     if (rows.length) flipStateRef.current = Flip.getState(rows)
   }
 
   /* O Flip move somente os rows; o Motion continua dono do container
      (`RailItem`) e dos chips. Nenhuma das duas bibliotecas escreve a mesma
-     propriedade no mesmo elemento. `transition-colors` nos rows evita que a
-     transição CSS de `all` brigue com os transforms que o GSAP escreve. */
+     propriedade no mesmo elemento — `transition-colors` nos rows evita que o
+     CSS brigue com os transforms que o GSAP escreve.
+
+     `revertOnUpdate: true` limpa o flip anterior a cada mudança; sem isso as
+     timelines concluídas ficam retidas no contexto até o unmount (uma por
+     tecla digitada na busca). Não há `onEnter`: um tween de opacity seria
+     revertido para `opacity:0` e, se o próximo flip não reanimasse o mesmo
+     nó, a linha ficaria invisível. Itens novos aparecem na posição final —
+     o movimento comunica a reordenação dos itens que já estavam lá. */
   useGSAP(() => {
     const state = flipStateRef.current
     flipStateRef.current = null
-    if (!state || typeof window === 'undefined') return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!state || prefersReducedMotion()) return
 
     const container = libraryListRef.current
     if (!container) return
@@ -470,13 +470,8 @@ export default function Sidebar() {
       /* Mesmo teto do `rowStaggerDelay` do Motion: uma lista de 200 itens
          não pode fazer o usuário esperar a cascata inteira. */
       stagger: (index) => Math.min(index, 12) * 0.015,
-      onEnter: (entering) => gsap.fromTo(
-        entering,
-        { opacity: 0, y: -6 },
-        { opacity: 1, y: 0, duration: 0.2, stagger: (index) => Math.min(index, 12) * 0.015 },
-      ),
     })
-  }, { dependencies: [visibleItems, prefs.view], scope: libraryListRef })
+  }, { dependencies: [visibleItems, prefs.view], scope: libraryListRef, revertOnUpdate: true })
 
   const libraryLoading = !userLoading && (playlistsLoading || artistsLoading)
 
