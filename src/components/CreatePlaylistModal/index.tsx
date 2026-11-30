@@ -8,16 +8,21 @@ import { usePlaylistsStore } from '@/lib/playlists-store'
 import { AnimatePresence, motion } from 'motion/react'
 import { panelVariants, scrimVariants } from '@/lib/motion'
 import { Icon } from '@/components/ui/Icon'
-import { IconButton } from '@/components/ui/IconButton'
+import { Modal } from '@/components/ui/Modal'
 import Cropper from 'cropperjs'
 import 'cropperjs/dist/cropper.css'
 
 interface CreatePlaylistModalProps {
   open: boolean
   onClose: () => void
+  /**
+   * Reuso dentro do fluxo "adicionar à playlist": cria e devolve a playlist
+   * nova para o chamador, sem navegar para a página dela.
+   */
+  onCreated?: (playlist: { id: string }) => void
 }
 
-export function CreatePlaylistModal({ open, onClose }: CreatePlaylistModalProps) {
+export function CreatePlaylistModal({ open, onClose, onCreated }: CreatePlaylistModalProps) {
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [isPublic, setIsPublic] = useState(false)
@@ -51,26 +56,18 @@ export function CreatePlaylistModal({ open, onClose }: CreatePlaylistModalProps)
     cancelCrop()
   }, [open])
 
-  /* Foco vai para o primeiro campo e volta ao gatilho ao fechar, como no
-     `Modal` base — o `autoFocus` do input não restaurava o foco no fechamento. */
+  /* O `Modal` agora é o dono de foco, retorno de foco e Escape do diálogo.
+     Aqui só sobra a camada de cima: Escape durante o crop cancela o crop. */
   useEffect(() => {
-    if (!open) return
-    const previousFocus = document.activeElement as HTMLElement | null
-    nameInputRef.current?.focus()
-    /* Escape fecha a camada de cima: durante o crop, cancela o crop — não
-       derruba o modal inteiro e perde o que já foi preenchido. */
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      if (cropImage) cancelCrop()
-      else onClose()
-    }
+    if (!cropImage) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') cancelCrop() }
     document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      previousFocus?.focus?.()
-      if (cropperTimerRef.current) clearTimeout(cropperTimerRef.current)
-    }
-  }, [open, onClose, cropImage])
+    return () => document.removeEventListener('keydown', onKey)
+  }, [cropImage])
+
+  useEffect(() => () => {
+    if (cropperTimerRef.current) clearTimeout(cropperTimerRef.current)
+  }, [])
 
   function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -181,7 +178,8 @@ export function CreatePlaylistModal({ open, onClose }: CreatePlaylistModalProps)
 
     addPlaylist({ ...newPlaylist, track_count: 0, cover_source: newPlaylist.cover_source as any, updated_at: null })
     onClose()
-    router.push(`/playlists/${newPlaylist.id}`)
+    if (onCreated) onCreated(newPlaylist)
+    else router.push(`/playlists/${newPlaylist.id}`)
     setSaving(false)
   }
 
@@ -189,42 +187,42 @@ export function CreatePlaylistModal({ open, onClose }: CreatePlaylistModalProps)
 
   if (typeof document === 'undefined') return null
 
-  return createPortal((
-    // The crop dialog is a sibling of the scrim, not a child of the panel: a
-    // panel carrying a transform is the containing block for fixed
-    // descendants, which would clip the dialog to the panel instead of the
-    // viewport. See the note on `panelVariants`.
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          key="scrim"
-          className="fixed inset-0 z-[80] flex items-center justify-center p-4"
-          style={{ backgroundColor: 'var(--scrim)' }}
-          variants={scrimVariants}
-          initial="hidden"
-          animate="visible"
-          exit="exit"
-          onClick={(e) => { if (e.target === e.currentTarget && !dirty) onClose() }}
-        >
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="create-playlist-title"
-            className="w-full max-w-md rounded-xl p-6 shadow-xl overflow-y-auto max-h-[90vh]"
-            style={{ backgroundColor: 'var(--bg-elevated)' }}
-            variants={panelVariants}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-          >
-            <div className="flex items-center justify-between mb-4">
-              <h2 id="create-playlist-title" className="text-title-medium font-bold">Nova playlist</h2>
-              <IconButton size="lg" label="Fechar" onClick={onClose}>
-                <Icon name="close" size="md" />
-              </IconButton>
-            </div>
-
-            <div className="flex gap-4 mb-5">
+  return (
+    <>
+      <Modal
+        open={open}
+        onClose={onClose}
+        title="Nova playlist"
+        maxWidth="max-w-md"
+        dismissOnBackdrop={!dirty}
+        dismissOnEscape={!cropImage}
+        initialFocusRef={nameInputRef}
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-[44px] rounded-lg px-4 text-body-medium font-medium transition-colors hover:bg-state-hover state-layer"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              form="create-playlist-form"
+              disabled={!name.trim() || saving || uploading}
+              className="min-h-[44px] rounded-lg px-5 text-body-medium font-bold transition-opacity disabled:opacity-50 state-layer-on-accent"
+              style={{
+                background: 'linear-gradient(135deg, var(--accent-from), var(--accent-to))',
+                color: 'var(--bg-base)',
+              }}
+            >
+              {uploading ? 'Enviando capa...' : saving ? 'Criando playlist...' : 'Criar playlist'}
+            </button>
+          </>
+        }
+      >
+        <div className="flex gap-4 mb-5">
               <div className="flex-shrink-0">
                 <button
                   type="button"
@@ -261,7 +259,7 @@ export function CreatePlaylistModal({ open, onClose }: CreatePlaylistModalProps)
               </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form id="create-playlist-form" onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="text-label-medium mb-1 flex justify-between" style={{ color: 'var(--text-secondary)' }}>
                   <span>Nome</span>
@@ -278,7 +276,6 @@ export function CreatePlaylistModal({ open, onClose }: CreatePlaylistModalProps)
                     color: 'var(--text-primary)',
                     borderColor: name ? 'var(--accent-from)' : 'var(--outline-variant)',
                   }}
-                  autoFocus
                   maxLength={80}
                 />
               </div>
@@ -354,33 +351,14 @@ export function CreatePlaylistModal({ open, onClose }: CreatePlaylistModalProps)
                 </p>
               )}
 
-              <div className="flex justify-end gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="min-h-[44px] rounded-lg px-4 text-body-medium font-medium transition-colors hover:bg-state-hover state-layer"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={!name.trim() || saving || uploading}
-                  className="min-h-[44px] rounded-lg px-5 text-body-medium font-bold transition-opacity disabled:opacity-50 state-layer-on-accent"
-                  style={{
-                    background: 'linear-gradient(135deg, var(--accent-from), var(--accent-to))',
-                    color: 'var(--bg-base)',
-                  }}
-                >
-                  {uploading ? 'Enviando capa...' : saving ? 'Criando playlist...' : 'Criar playlist'}
-                </button>
-              </div>
             </form>
-          </motion.div>
-        </motion.div>
-      )}
+      </Modal>
 
-      {open && cropImage && (
+      {/* O crop é irmão do portal do Modal: um painel com `transform` vira
+          containing block de `position: fixed` e prenderia o crop nele. */}
+      {typeof document !== 'undefined' && createPortal(
+        <AnimatePresence>
+          {open && cropImage && (
         <motion.div
           key="crop-scrim"
           className="fixed inset-0 z-[90] flex items-center justify-center p-4"
@@ -421,7 +399,10 @@ export function CreatePlaylistModal({ open, onClose }: CreatePlaylistModalProps)
             </div>
           </motion.div>
         </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body,
       )}
-    </AnimatePresence>
-  ), document.body)
+    </>
+  )
 }

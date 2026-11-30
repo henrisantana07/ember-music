@@ -22,6 +22,7 @@ export function PlaylistModal({ open, onClose, track }: PlaylistModalProps) {
   const [containingIds, setContainingIds] = useState<Set<string>>(new Set())
   const [showCreate, setShowCreate] = useState(false)
   const [togglingId, setTogglingId] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
   const supabase = createClient()
 
   useEffect(() => {
@@ -49,6 +50,7 @@ export function PlaylistModal({ open, onClose, track }: PlaylistModalProps) {
 
   async function handleToggle(playlistId: string, isIn: boolean) {
     if (togglingId) return
+    setActionError(null)
     setTogglingId(playlistId)
     try {
     if (isIn) {
@@ -58,7 +60,10 @@ export function PlaylistModal({ open, onClose, track }: PlaylistModalProps) {
         .eq('playlist_id', playlistId)
         .eq('track_id', track.id)
 
-      if (deleteError) return
+      if (deleteError) {
+        setActionError('Não foi possível remover a faixa da playlist. Tente de novo.')
+        return
+      }
 
       setContainingIds((prev) => {
         const next = new Set(prev)
@@ -142,7 +147,10 @@ export function PlaylistModal({ open, onClose, track }: PlaylistModalProps) {
           added_at: now,
         })
 
-      if (insertError) return
+      if (insertError) {
+        setActionError('Não foi possível adicionar a faixa à playlist. Tente de novo.')
+        return
+      }
 
       setContainingIds((prev) => {
         const next = new Set(prev)
@@ -168,7 +176,32 @@ export function PlaylistModal({ open, onClose, track }: PlaylistModalProps) {
 
   return (
     <>
-      <Modal open={open} onClose={onClose} title="Adicionar à playlist">
+      <Modal
+        open={open}
+        onClose={onClose}
+        title="Adicionar à playlist"
+        maxWidth="max-w-md"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setShowCreate(true)}
+              className="min-h-[44px] rounded-lg px-4 text-body-medium font-medium transition-colors hover:bg-state-hover state-layer"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              Criar playlist
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-[44px] rounded-lg px-5 text-body-medium font-bold state-layer-on-accent"
+              style={{ background: 'linear-gradient(135deg, var(--accent-from), var(--accent-to))', color: 'var(--bg-base)' }}
+            >
+              Concluído
+            </button>
+          </>
+        }
+      >
           <div className="flex min-w-0 items-center gap-3 mb-4">
             <CoverImage src={track.image} alt="" className="h-11 w-11 flex-shrink-0 rounded-md object-cover" />
             <div className="min-w-0">
@@ -179,6 +212,20 @@ export function PlaylistModal({ open, onClose, track }: PlaylistModalProps) {
             </div>
           </div>
 
+          {actionError && (
+            <p
+              role="alert"
+              className="mb-3 flex items-center gap-2 rounded-lg px-3 py-2 text-label-medium"
+              style={{
+                color: 'var(--error)',
+                backgroundColor: 'color-mix(in srgb, var(--error) 12%, transparent)',
+              }}
+            >
+              <Icon name="error" size="sm" />
+              {actionError}
+            </p>
+          )}
+
           <div className="space-y-1 max-h-60 overflow-y-auto">
             {loading && playlists.length === 0 && (
               <div className="flex items-center justify-center gap-2 py-4" role="status">
@@ -187,7 +234,7 @@ export function PlaylistModal({ open, onClose, track }: PlaylistModalProps) {
                   style={{ borderColor: 'var(--accent-from)', borderTopColor: 'transparent' }}
                   aria-hidden="true"
                 />
-                <p className="text-sm" style={{ color: 'var(--text-disabled)' }}>
+                <p className="text-label-medium" style={{ color: 'var(--text-disabled)' }}>
                   Carregando playlists…
                 </p>
               </div>
@@ -214,7 +261,7 @@ export function PlaylistModal({ open, onClose, track }: PlaylistModalProps) {
                   disabled={isToggling}
                   aria-pressed={isIn}
                   aria-busy={isToggling}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors hover:bg-state-hover text-left state-layer disabled:opacity-60"
+                  className="flex min-h-[48px] w-full items-center gap-3 rounded-lg px-3 text-body-medium transition-colors hover:bg-state-hover text-left state-layer disabled:opacity-60"
                 >
                   <div
                     className="w-5 h-5 rounded flex items-center justify-center flex-shrink-0 border transition-colors"
@@ -239,29 +286,21 @@ export function PlaylistModal({ open, onClose, track }: PlaylistModalProps) {
                       Colab
                     </span>
                   )}
-                  <span className="text-xs" style={{ color: 'var(--text-disabled)' }}>
+                  <span className="text-label-small" style={{ color: 'var(--text-disabled)' }}>
                     {pl.track_count}
                   </span>
                 </button>
               )
             })}
           </div>
-
-          <div className="mt-3 border-t border-outline-variant pt-2">
-            <button
-              onClick={() => setShowCreate(true)}
-              className="flex min-h-[48px] w-full items-center gap-3 rounded-lg px-3 text-body-medium transition-colors hover:bg-state-hover state-layer"
-              style={{ color: 'var(--accent-from)' }}
-            >
-              <Icon name="plus" size="md" />
-              Criar playlist
-            </button>
-          </div>
       </Modal>
 
       <CreatePlaylistModal
         open={showCreate}
         onClose={() => setShowCreate(false)}
+        /* Cria e já adiciona a faixa: o usuário não é jogado para outra rota
+           no meio da tarefa de adicionar. */
+        onCreated={(created) => { void handleToggle(created.id, false) }}
       />
     </>
   )

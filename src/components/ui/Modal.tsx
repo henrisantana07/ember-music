@@ -1,6 +1,6 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'motion/react'
@@ -15,24 +15,49 @@ interface ModalProps {
   children: ReactNode
   maxWidth?: string
   labelledById?: string
+  /** Texto de apoio abaixo do título, ligado por `aria-describedby`. */
+  description?: string
+  /** Rodapé de ações — o mesmo padrão visual em todos os diálogos. */
+  footer?: ReactNode
+  /** Formulários sujos não são descartados por clique no fundo (Astryx `purpose="form"`). */
+  dismissOnBackdrop?: boolean
+  /** Use `false` quando uma camada acima (ex.: crop) owns o Escape. */
+  dismissOnEscape?: boolean
+  /** Campo a receber o foco na abertura; sem ele, o foco vai para o painel. */
+  initialFocusRef?: RefObject<HTMLElement | null>
 }
 
 /** M3 dialog: scrim + focus trap-lite (Escape closes, focus moves in, aria-modal). */
-export function Modal({ open, onClose, title, children, maxWidth = 'max-w-sm', labelledById }: ModalProps) {
+export function Modal({
+  open,
+  onClose,
+  title,
+  children,
+  maxWidth = 'max-w-sm',
+  labelledById,
+  description,
+  footer,
+  dismissOnBackdrop = true,
+  dismissOnEscape = true,
+  initialFocusRef,
+}: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null)
   const titleId = labelledById ?? `modal-title-${title.replace(/\s+/g, '-').toLowerCase()}`
+  const descriptionId = `${titleId}-description`
 
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && dismissOnEscape) onClose()
+    }
     document.addEventListener('keydown', onKey)
     const prev = document.activeElement as HTMLElement | null
-    panelRef.current?.focus()
+    ;(initialFocusRef?.current ?? panelRef.current)?.focus()
     return () => {
       document.removeEventListener('keydown', onKey)
       prev?.focus?.()
     }
-  }, [open, onClose])
+  }, [open, onClose, dismissOnEscape, initialFocusRef])
 
   /* Portal: um ancestral com `transform` ativo (card-hover no hover, por
      exemplo) vira containing block de `position: fixed` e prenderia o diálogo
@@ -55,23 +80,34 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-sm', l
           initial="hidden"
           animate="visible"
           exit="exit"
-          onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose() }}
+          onClick={(e) => {
+            e.stopPropagation()
+            if (e.target === e.currentTarget && dismissOnBackdrop) onClose()
+          }}
         >
           <motion.div
             ref={panelRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
+            aria-describedby={description ? descriptionId : undefined}
             tabIndex={-1}
-            className={`w-full ${maxWidth} rounded-xl p-6 shadow-elevation-3 outline-none`}
+            className={`w-full ${maxWidth} max-h-[85dvh] overflow-y-auto rounded-xl p-6 shadow-elevation-3 outline-none`}
             style={{ backgroundColor: 'var(--bg-elevated)' }}
             variants={panelVariants}
             initial="hidden"
             animate="visible"
             exit="exit"
           >
-            <div className="flex items-center justify-between mb-4">
-              <h2 id={titleId} className="text-title-medium font-bold">{title}</h2>
+            <div className="mb-4 flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <h2 id={titleId} className="text-title-medium font-bold">{title}</h2>
+                {description && (
+                  <p id={descriptionId} className="mt-1 text-label-small" style={{ color: 'var(--text-secondary)' }}>
+                    {description}
+                  </p>
+                )}
+              </div>
               <IconButton
                 size="lg"
                 label="Fechar"
@@ -81,6 +117,11 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-sm', l
               </IconButton>
             </div>
             {children}
+            {footer && (
+              <div className="mt-5 flex justify-end gap-3 border-t border-outline-variant pt-4">
+                {footer}
+              </div>
+            )}
           </motion.div>
         </motion.div>
       )}
