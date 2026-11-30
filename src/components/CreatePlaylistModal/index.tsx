@@ -318,7 +318,7 @@ export function CreatePlaylistModal({ open, onClose }: CreatePlaylistModalProps)
                     }`}
                     style={{ backgroundColor: !isPublic ? 'var(--accent-muted)' : 'var(--bg-surface)' }}
                   >
-                    <Icon name="user" size="lg" />
+                    <Icon name="lock" size="lg" />
                     <span className="text-body-medium font-semibold">Privada</span>
                     <span className="text-label-small" style={{ color: 'var(--text-disabled)' }}>Só você pode ver e ouvir</span>
                   </button>
@@ -333,7 +333,7 @@ export function CreatePlaylistModal({ open, onClose }: CreatePlaylistModalProps)
                     }`}
                     style={{ backgroundColor: isPublic ? 'var(--accent-muted)' : 'var(--bg-surface)' }}
                   >
-                    <Icon name="compass" size="lg" />
+                    <Icon name="earth" size="lg" />
                     <span className="text-body-medium font-semibold">Pública</span>
                     <span className="text-label-small" style={{ color: 'var(--text-disabled)' }}>Qualquer pessoa pode encontrar e ouvir</span>
                   </button>

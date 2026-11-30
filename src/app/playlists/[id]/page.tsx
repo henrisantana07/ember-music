@@ -424,7 +424,8 @@ function PlaylistContent() {
               className="inline-flex items-center gap-1 text-label-medium px-2.5 py-1 rounded-full"
               style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-secondary)' }}
             >
-              {playlist.is_public ? '🌐 Pública' : '🔒 Privada'}
+              <Icon name={playlist.is_public ? 'earth' : 'lock'} size="sm" />
+              {playlist.is_public ? 'Pública' : 'Privada'}
             </span>
           </div>
           <h1 className="text-3xl xl:text-5xl font-bold truncate">{playlist.name}</h1>

@@ -175,28 +175,32 @@ export function EditPlaylistModal({ open, playlist, onClose }: EditPlaylistModal
                     <button
                       type="button"
                       onClick={() => setIsPublic(false)}
-                      className="flex flex-col items-center gap-1.5 p-3 rounded-xl text-center transition-all"
-                      style={{
-                        border: !isPublic ? '2px solid transparent' : '2px solid var(--outline-variant)',
-                        background: !isPublic ? 'linear-gradient(var(--bg-elevated), var(--bg-elevated)) padding-box, linear-gradient(135deg, var(--accent-from), var(--accent-to)) border-box' : 'var(--bg-surface)',
-                      }}
+                      aria-pressed={!isPublic}
+                      className={`flex min-h-[104px] flex-col items-center justify-center gap-1.5 rounded-xl border-2 p-3 text-center transition-colors state-layer ${
+                        !isPublic
+                          ? 'border-[var(--accent-from)] text-[var(--text-primary)]'
+                          : 'border-[var(--outline-variant)] text-[var(--text-secondary)] hover:bg-state-hover'
+                      }`}
+                      style={{ backgroundColor: !isPublic ? 'var(--accent-muted)' : 'var(--bg-surface)' }}
                     >
-                      <span className="text-lg">🔒</span>
-                      <span className="text-sm font-medium">Privada</span>
-                      <span className="text-xs" style={{ color: 'var(--text-disabled)' }}>Só você pode ver e ouvir</span>
+                      <Icon name="lock" size="lg" />
+                      <span className="text-body-medium font-semibold">Privada</span>
+                      <span className="text-label-small" style={{ color: 'var(--text-disabled)' }}>Só você pode ver e ouvir</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setIsPublic(true)}
-                      className="flex flex-col items-center gap-1.5 p-3 rounded-xl text-center transition-all"
-                      style={{
-                        border: isPublic ? '2px solid transparent' : '2px solid var(--outline-variant)',
-                        background: isPublic ? 'linear-gradient(var(--bg-elevated), var(--bg-elevated)) padding-box, linear-gradient(135deg, var(--accent-from), var(--accent-to)) border-box' : 'var(--bg-surface)',
-                      }}
+                      aria-pressed={isPublic}
+                      className={`flex min-h-[104px] flex-col items-center justify-center gap-1.5 rounded-xl border-2 p-3 text-center transition-colors state-layer ${
+                        isPublic
+                          ? 'border-[var(--accent-from)] text-[var(--text-primary)]'
+                          : 'border-[var(--outline-variant)] text-[var(--text-secondary)] hover:bg-state-hover'
+                      }`}
+                      style={{ backgroundColor: isPublic ? 'var(--accent-muted)' : 'var(--bg-surface)' }}
                     >
-                      <span className="text-lg">🌐</span>
-                      <span className="text-sm font-medium">Pública</span>
-                      <span className="text-xs" style={{ color: 'var(--text-disabled)' }}>Qualquer pessoa pode encontrar e ouvir</span>
+                      <Icon name="earth" size="lg" />
+                      <span className="text-body-medium font-semibold">Pública</span>
+                      <span className="text-label-small" style={{ color: 'var(--text-disabled)' }}>Qualquer pessoa pode encontrar e ouvir</span>
                     </button>
                   </div>
                 </div>
