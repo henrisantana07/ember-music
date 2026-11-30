@@ -89,11 +89,11 @@ const getClientSnapshot = () => true
 const getServerSnapshot = () => false
 
 /**
- * Remove as barras pretas que o YouTube coloca em maxresdefault antes de
- * entregar a capa ao Kawarp. A amostragem original incluía essas bordas e o
- * warp ficava com faixas escuras em volta da arte.
+ * Expande a capa centralmente antes de entregá-la ao Kawarp — o mesmo gesto
+ * do `object-cover` da capa 1:1 da hero. Um zoom leve esconde as bordas do
+ * maxresdefault sem custo de detecção de pixels.
  */
-async function cropCoverBars(src: string): Promise<string> {
+async function zoomCover(src: string): Promise<string> {
   // Sem canvas 2D (jsdom, WebGL desligado), devolver a URL original sem esperar
   // o onload da imagem — nesse ambiente ele nunca dispara.
   if (typeof CanvasRenderingContext2D === 'undefined') return src
@@ -105,58 +105,26 @@ async function cropCoverBars(src: string): Promise<string> {
   image.src = src
   await new Promise<void>((resolve, reject) => {
     image.onload = () => resolve()
-    image.onerror = () => reject(new Error('capa indisponível para recorte'))
+    image.onerror = () => reject(new Error('capa indisponível para expansão'))
   })
 
   const width = image.naturalWidth
   const height = image.naturalHeight
   if (!width || !height) return src
 
-  const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  const zoom = 1.2
+  const cropWidth = Math.round(width / zoom)
+  const cropHeight = Math.round(height / zoom)
+  const left = Math.round((width - cropWidth) / 2)
+  const top = Math.round((height - cropHeight) / 2)
+
+  const expanded = document.createElement('canvas')
+  expanded.width = cropWidth
+  expanded.height = cropHeight
+  const ctx = expanded.getContext('2d')
   if (!ctx) return src
-  ctx.drawImage(image, 0, 0)
-  const pixels = ctx.getImageData(0, 0, width, height).data
-  const stepX = Math.max(1, Math.floor(width / 96))
-  const stepY = Math.max(1, Math.floor(height / 96))
-
-  const bright = (x: number, y: number) => {
-    const i = (y * width + x) * 4
-    return 0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2] > 14
-  }
-  const rowHasArt = (y: number) => {
-    let hits = 0
-    for (let x = 0; x < width; x += stepX) if (bright(x, y)) hits++
-    return hits > 2
-  }
-  const colHasArt = (x: number) => {
-    let hits = 0
-    for (let y = 0; y < height; y += stepY) if (bright(x, y)) hits++
-    return hits > 2
-  }
-
-  let top = 0
-  let bottom = height - 1
-  let left = 0
-  let right = width - 1
-  while (top < height / 2 && !rowHasArt(top)) top++
-  while (bottom > height / 2 && !rowHasArt(bottom)) bottom--
-  while (left < width / 2 && !colHasArt(left)) left++
-  while (right > width / 2 && !colHasArt(right)) right--
-
-  const cropWidth = right - left + 1
-  const cropHeight = bottom - top + 1
-  // Sem barras detectadas (ou recorte inválido), manter a URL original.
-  if (cropWidth < width * 0.5 || cropHeight < height * 0.5) return src
-  if (cropWidth === width && cropHeight === height) return src
-
-  const cropped = document.createElement('canvas')
-  cropped.width = cropWidth
-  cropped.height = cropHeight
-  cropped.getContext('2d')?.drawImage(image, left, top, cropWidth, cropHeight, 0, 0, cropWidth, cropHeight)
-  return cropped.toDataURL('image/jpeg', 0.92)
+  ctx.drawImage(image, left, top, cropWidth, cropHeight, 0, 0, cropWidth, cropHeight)
+  return expanded.toDataURL('image/jpeg', 0.92)
 }
 
 function hexToRgb01(hex: string): [number, number, number] | undefined {
@@ -405,12 +373,12 @@ export function KawarpBackground({
       latestSource.current = source
       let textureSrc = source.src
       try {
-        textureSrc = await cropCoverBars(source.src)
+        textureSrc = await zoomCover(source.src)
       } catch {
         // Capa não decodificável segue original; o fallback de gradiente cobre.
       }
       if (cancelled || latestSource.current !== source) return
-      logKawarp('capa enviada ao Kawarp', { cropped: textureSrc !== source.src })
+      logKawarp('capa enviada ao Kawarp', { expanded: textureSrc !== source.src })
       setDebugStatus('carregando textura da capa...')
 
       handle.loadImage(textureSrc).then(
