@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { TRANSITION, whileTap } from '@/lib/motion'
+import { Icon } from './Icon'
 
 interface FilterChipProps {
   selected?: boolean
@@ -35,9 +36,7 @@ function ChipCheck({ selected }: { selected: boolean }) {
           exit={{ opacity: 0, scale: 0.6 }}
           transition={TRANSITION.enter}
         >
-          <svg className="h-3.5 w-3.5 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-          </svg>
+          <Icon name="check" size="sm" className="h-3.5 w-3.5" strokeWidth={3} />
         </motion.span>
       )}
     </AnimatePresence>
@@ -103,9 +102,7 @@ export function FilterChip({
         whileTap={whileTap}
         transition={TRANSITION.press}
       >
-        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
+        <Icon name="close" size="sm" className="h-3.5 w-3.5" strokeWidth={2.5} />
       </motion.button>
     </span>
   )

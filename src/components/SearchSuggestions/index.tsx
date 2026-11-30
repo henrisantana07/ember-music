@@ -7,6 +7,7 @@ import type { User } from '@supabase/supabase-js'
 import { usePlayerStore } from '@/lib/store'
 import { AnimatePresence, motion } from 'motion/react'
 import { popoverVariants } from '@/lib/motion'
+import { Icon } from '@/components/ui/Icon'
 import {
   clearSearchHistory,
   deleteSearchHistoryItem,
@@ -213,9 +214,7 @@ export function SearchSuggestions({ query, onSelect, onClose, onSearch, inputRef
               className="w-full flex items-center gap-3 px-4 py-2 text-left transition-colors"
               style={{ backgroundColor: selectedIndex === index ? 'var(--bg-elevated)' : 'transparent' }}
             >
-              <svg className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--text-disabled)' }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6l4 2m5-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
+              <Icon name="clock" size="sm" strokeWidth={1.8} />
               <span className="flex-1 text-sm truncate">{entry.query}</span>
               <span
                 role="button"
@@ -225,9 +224,7 @@ export function SearchSuggestions({ query, onSelect, onClose, onSearch, inputRef
                 className="p-1 rounded-full hover:bg-state-pressed"
                 aria-label={`Remover ${entry.query} do histórico`}
               >
-                <svg className="w-3.5 h-3.5" style={{ color: 'var(--text-disabled)' }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
+                <Icon name="close" size="sm" className="h-3.5 w-3.5" />
               </span>
             </button>
           ))}

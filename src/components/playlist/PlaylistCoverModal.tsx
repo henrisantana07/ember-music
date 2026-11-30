@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import { usePlaylistsStore } from '@/lib/playlists-store'
 import { AnimatePresence, motion } from 'motion/react'
 import { panelVariants, scrimVariants } from '@/lib/motion'
+import { Icon } from '@/components/ui/Icon'
 import Cropper from 'cropperjs'
 import 'cropperjs/dist/cropper.css'
 import type { CoverSource } from '@/lib/playlist/resolveCover'
@@ -264,9 +265,7 @@ export function PlaylistCoverModal({ open, onClose, playlistId, currentCoverSour
                 >
                   {!previewUrl && (
                     <div className="w-full h-full flex items-center justify-center">
-                      <svg className="w-10 h-10 opacity-50" fill="white" viewBox="0 0 24 24">
-                        <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55C7.79 13 6 14.79 6 17s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
-                      </svg>
+                      <Icon name="music" size="xl" className="text-white opacity-50" />
                     </div>
                   )}
                 </div>

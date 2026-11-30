@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { Share2, Trash2 } from 'lucide-react'
 import { MenuItem } from '@/components/ui/Menu'
+import { Icon } from '@/components/ui/Icon'
 import { shareContent } from '@/components/ShareButton'
 import type { Track } from '@/types/music'
 
@@ -21,9 +22,7 @@ import type { Track } from '@/types/music'
 export function MenuAddToPlaylistItem({ onClick }: { onClick: () => void }) {
   return (
     <MenuItem onClick={onClick}>
-      <svg className="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-      </svg>
+      <Icon name="plus" size="md" />
       Adicionar à playlist
     </MenuItem>
   )
@@ -64,9 +63,7 @@ export function MenuArtistItem({
         else router.push(`/artists/${track.artist_id}`)
       }}
     >
-      <svg className="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-      </svg>
+      <Icon name="user" size="md" />
       Ver artista
     </MenuItem>
   )

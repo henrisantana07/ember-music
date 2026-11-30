@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useArtistsStore } from '@/lib/artists-store'
 import type { Json } from '@/types/database'
+import { Icon } from '@/components/ui/Icon'
 
 interface ArtistFollowButtonProps {
   artistId: string
@@ -73,9 +74,7 @@ export function ArtistFollowButton({ artistId, artistData }: ArtistFollowButtonP
         border: following ? 'none' : '1px solid var(--text-disabled)',
       }}
     >
-      <svg className="w-5 h-5" viewBox="0 0 24 24" fill={following ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={2}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-      </svg>
+      <Icon name="heart" size="md" className={following ? 'fill-current' : ''} />
       {following ? 'Seguindo' : 'Seguir'}
     </button>
   )

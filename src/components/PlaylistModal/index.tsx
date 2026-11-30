@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import { usePlaylistsStore } from '@/lib/playlists-store'
 import { CreatePlaylistModal } from '@/components/CreatePlaylistModal'
 import { Modal } from '@/components/ui/Modal'
+import { Icon } from '@/components/ui/Icon'
 import { updateTrackCoverIfNeeded } from '@/lib/playlist/updateTrackCover'
 import type { Track } from '@/types/music'
 import type { Json } from '@/types/database'
@@ -217,9 +218,7 @@ export function PlaylistModal({ open, onClose, track }: PlaylistModalProps) {
                         style={{ borderColor: 'var(--accent-from)', borderTopColor: 'transparent' }}
                       />
                     ) : isIn && (
-                      <svg className="w-3 h-3" fill="white" viewBox="0 0 24 24">
-                        <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
-                      </svg>
+                      <Icon name="check" size="sm" className="h-3 w-3 text-white" />
                     )}
                   </div>
                   <span className="flex-1 truncate">{pl.name}</span>
@@ -241,9 +240,7 @@ export function PlaylistModal({ open, onClose, track }: PlaylistModalProps) {
             className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm mt-2 transition-colors hover:bg-state-hover state-layer"
             style={{ color: 'var(--accent-from)' }}
           >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-            </svg>
+            <Icon name="plus" size="md" />
             Criar playlist
           </button>
       </Modal>

@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 import { usePlaylistsStore } from '@/lib/playlists-store'
 import { AnimatePresence, motion } from 'motion/react'
 import { panelVariants, scrimVariants } from '@/lib/motion'
+import { Icon } from '@/components/ui/Icon'
 import Cropper from 'cropperjs'
 import 'cropperjs/dist/cropper.css'
 
@@ -200,9 +201,7 @@ export function CreatePlaylistModal({ open, onClose }: CreatePlaylistModalProps)
                   style={{ background: coverPreview ? `url(${coverPreview}) center/cover` : 'linear-gradient(135deg, var(--accent-from), var(--accent-to))' }}
                 >
                   {!coverPreview && (
-                    <svg className="w-10 h-10 absolute inset-0 m-auto opacity-60" fill="white" viewBox="0 0 24 24">
-                      <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55C7.79 13 6 14.79 6 17s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
-                    </svg>
+                    <Icon name="music" size="xl" className="absolute inset-0 m-auto text-white opacity-60" />
                   )}
                   <div className="absolute inset-x-0 bottom-0 flex items-center justify-center bg-scrim py-1 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity">
                     <span className="text-label-small text-white">Escolher capa</span>

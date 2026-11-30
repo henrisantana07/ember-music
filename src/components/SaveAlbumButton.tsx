@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { usePlaylistsStore } from '@/lib/playlists-store'
 import type { Album, Track } from '@/types/music'
 import type { Json } from '@/types/database'
+import { Icon } from '@/components/ui/Icon'
 
 interface SaveAlbumButtonProps {
   album: Album
@@ -91,9 +92,7 @@ export function SaveAlbumButton({ album }: SaveAlbumButtonProps) {
       {saving ? (
         <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
       ) : (
-        <svg className="w-5 h-5" viewBox="0 0 24 24" stroke="white" strokeWidth={2.5} fill="none" strokeLinecap="round">
-          <path d="M12 4v16m8-8H4" />
-        </svg>
+        <Icon name="plus" size="md" className="text-white" strokeWidth={2.5} />
       )}
     </button>
   )

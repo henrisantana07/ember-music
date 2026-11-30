@@ -2,6 +2,7 @@
 
 import { Share2 } from 'lucide-react'
 import { useMenu, MenuPanel, MenuPresence } from '@/components/ui/Menu'
+import { Icon } from '@/components/ui/Icon'
 
 interface ArtistMenuProps {
   artistName: string
@@ -28,11 +29,7 @@ export function ArtistMenu({ artistName, artistUrl }: ArtistMenuProps) {
         style={{ color: 'var(--text-secondary)' }}
         aria-label="Mais ações"
       >
-        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-          <circle cx="12" cy="5" r="2" />
-          <circle cx="12" cy="12" r="2" />
-          <circle cx="12" cy="19" r="2" />
-        </svg>
+        <Icon name="moreVertical" size="lg" />
       </button>
 
       <MenuPresence open={menu.open}>
@@ -55,9 +52,7 @@ export function ArtistMenu({ artistName, artistUrl }: ArtistMenuProps) {
               className="flex items-center gap-3 w-full px-4 min-h-[48px] text-body-medium text-left transition-colors hover:bg-state-hover state-layer"
               style={{ color: 'var(--text-primary)' }}
             >
-              <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-              </svg>
+              <Icon name="externalLink" size="md" />
               Abrir no YouTube
             </a>
           )}

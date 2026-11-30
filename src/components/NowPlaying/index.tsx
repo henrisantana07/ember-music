@@ -27,6 +27,7 @@ import { KawarpBackground } from '@/components/Player/KawarpBackground'
 import { logKawarp } from '@/lib/debug/kawarp'
 import { getHighResCoverUrl } from '@/lib/image-utils'
 import { useMenu, MenuPanel, MenuPresence } from '@/components/ui/Menu'
+import { Icon } from '@/components/ui/Icon'
 import { PlaylistModal } from '@/components/PlaylistModal'
 import { MenuAddToPlaylistItem, MenuShareItem, MenuArtistItem, MenuRemoveItem } from '@/components/TrackMenuItems'
 import { motion } from 'motion/react'
@@ -859,9 +860,7 @@ export default function NowPlaying({ onClose }: { onClose?: () => void }) {
               aria-label={`Ver artista ${currentTrack.artist_name}`}
               title="Ver mais do artista"
             >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
+              <Icon name="user" size="md" />
             </button>
 
             {/* Fila e tela cheia do mobile: moravam no cabeçalho que foi
@@ -976,9 +975,7 @@ export default function NowPlaying({ onClose }: { onClose?: () => void }) {
                 style={{ color: 'var(--text-primary)' }}
                 aria-label="Voltar à capa do player"
               >
-                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-                </svg>
+                <Icon name="chevronLeft" size="md" />
                 Voltar
               </button>
             )}

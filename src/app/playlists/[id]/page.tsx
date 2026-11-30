@@ -16,6 +16,7 @@ import { resolveCover, type CoverSource } from '@/lib/playlist/resolveCover'
 import { extractDominantColor } from '@/lib/color/extractDominantColor'
 import { DetailHeaderSkeleton, TrackListSkeleton } from '@/components/Skeleton'
 import { SectionKawarp } from '@/components/ui/SectionKawarp'
+import { Icon } from '@/components/ui/Icon'
 import {
   DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors,
   type DragEndEvent,
@@ -450,9 +451,7 @@ function PlaylistContent() {
                 className="flex items-center gap-2 min-h-[48px] px-6 rounded-full text-label-large font-bold transition-transform hover:scale-105 state-layer"
                 style={{ background: 'linear-gradient(135deg, var(--accent-from), var(--accent-to))', color: 'var(--bg-base)' }}
               >
-                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
+                <Icon name="play" size="md" />
                 Tocar
               </button>
             )}
@@ -476,9 +475,7 @@ function PlaylistContent() {
                   title="Editar"
                   aria-label="Editar playlist"
                 >
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                  </svg>
+                  <Icon name="edit" size="md" />
                 </button>
                 <MenuPresence open={menu.open}>
                   <MenuPanel {...menu.panelProps} align="right">
@@ -496,9 +493,7 @@ function PlaylistContent() {
                       className="w-full flex items-center gap-3 px-4 min-h-[48px] text-body-medium transition-colors hover:bg-state-hover text-left state-layer"
                       style={{ color: 'var(--text-primary)' }}
                     >
-                      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                      </svg>
+                      <Icon name="edit" size="md" />
                       Editar informações
                     </button>
                   </MenuPanel>
@@ -515,9 +510,7 @@ function PlaylistContent() {
                 title="Duplicar"
                 aria-label="Duplicar playlist"
               >
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                </svg>
+                <Icon name="copy" size="md" />
               </button>
             )}
 
@@ -529,9 +522,7 @@ function PlaylistContent() {
                 title="Excluir"
                 aria-label="Excluir playlist"
               >
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                </svg>
+                <Icon name="trash" size="md" />
               </button>
             )}
 
@@ -542,9 +533,7 @@ function PlaylistContent() {
               title={playlist.is_public ? 'Compartilhar' : 'Torne pública para compartilhar'}
               aria-label="Compartilhar playlist"
             >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
-              </svg>
+              <Icon name="share" size="md" />
             </button>
             <button
               onClick={() => togglePin(id)}
@@ -553,14 +542,7 @@ function PlaylistContent() {
               title={isPinned(id) ? 'Desafixar da biblioteca' : 'Fixar na biblioteca'}
               aria-label="Fixar na biblioteca"
             >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={isPinned(id) ? 2.5 : 1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 17v5" />
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"
-                />
-              </svg>
+              <Icon name="pin" size="md" strokeWidth={isPinned(id) ? 2.5 : 1.5} />
             </button>
           </div>
         </div>
@@ -569,9 +551,7 @@ function PlaylistContent() {
       <div className="relative z-10 space-y-1">
         {tracks.length === 0 && (
           <div className="text-center py-12">
-            <svg className="w-16 h-16 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1} style={{ color: 'var(--text-disabled)' }}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a2.25 2.25 0 001.632-2.163zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 01-.99-3.467l2.31-.66A2.25 2.25 0 009 15.553z" />
-            </svg>
+            <Icon name="music" size="display" strokeWidth={1} className="mx-auto mb-4" />
             <p className="text-lg font-medium" style={{ color: 'var(--text-secondary)' }}>
               Esta playlist ainda não tem músicas
             </p>
@@ -691,9 +671,7 @@ function SortableTrackRow({
           title="Arrastar"
           aria-label={`Reordenar ${track.name}`}
         >
-          <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z" />
-          </svg>
+          <Icon name="menu" size="md" />
         </button>
       )}
 
@@ -733,9 +711,7 @@ function SortableTrackRow({
           title="Remover"
           aria-label={`Remover ${track.name} da playlist`}
         >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+          <Icon name="close" size="md" />
         </button>
       )}
     </div>
