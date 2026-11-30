@@ -6,6 +6,7 @@ import { usePlaylistsStore } from '@/lib/playlists-store'
 import { CreatePlaylistModal } from '@/components/CreatePlaylistModal'
 import { Modal } from '@/components/ui/Modal'
 import { Icon } from '@/components/ui/Icon'
+import { CoverImage } from '@/components/ui/CoverImage'
 import { updateTrackCoverIfNeeded } from '@/lib/playlist/updateTrackCover'
 import type { Track } from '@/types/music'
 import type { Json } from '@/types/database'
@@ -168,9 +169,15 @@ export function PlaylistModal({ open, onClose, track }: PlaylistModalProps) {
   return (
     <>
       <Modal open={open} onClose={onClose} title="Adicionar à playlist">
-          <p className="text-sm truncate mb-3" style={{ color: 'var(--text-secondary)' }}>
-            {track.name} — {track.artist_name}
-          </p>
+          <div className="flex min-w-0 items-center gap-3 mb-4">
+            <CoverImage src={track.image} alt="" className="h-11 w-11 flex-shrink-0 rounded-md object-cover" />
+            <div className="min-w-0">
+              <p className="text-body-medium font-semibold truncate">{track.name}</p>
+              <p className="text-label-small truncate" style={{ color: 'var(--text-secondary)' }}>
+                {track.artist_name}
+              </p>
+            </div>
+          </div>
 
           <div className="space-y-1 max-h-60 overflow-y-auto">
             {loading && playlists.length === 0 && (
@@ -187,9 +194,14 @@ export function PlaylistModal({ open, onClose, track }: PlaylistModalProps) {
             )}
 
             {!loading && playlists.length === 0 && (
-              <p className="text-sm py-4 text-center" style={{ color: 'var(--text-disabled)' }}>
-                Nenhuma playlist ainda
-              </p>
+              <div className="py-6 text-center">
+                <p className="text-body-medium" style={{ color: 'var(--text-primary)' }}>
+                  Nenhuma playlist ainda
+                </p>
+                <p className="mt-1 text-label-small" style={{ color: 'var(--text-disabled)' }}>
+                  Crie a primeira para adicionar esta faixa.
+                </p>
+              </div>
             )}
 
             {playlists.map((pl) => {
@@ -218,7 +230,7 @@ export function PlaylistModal({ open, onClose, track }: PlaylistModalProps) {
                         style={{ borderColor: 'var(--accent-from)', borderTopColor: 'transparent' }}
                       />
                     ) : isIn && (
-                      <Icon name="check" size="sm" className="h-3 w-3 text-white" />
+                      <Icon name="check" size="sm" className="h-3 w-3 text-[var(--bg-base)]" />
                     )}
                   </div>
                   <span className="flex-1 truncate">{pl.name}</span>
@@ -235,14 +247,16 @@ export function PlaylistModal({ open, onClose, track }: PlaylistModalProps) {
             })}
           </div>
 
-          <button
-            onClick={() => setShowCreate(true)}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm mt-2 transition-colors hover:bg-state-hover state-layer"
-            style={{ color: 'var(--accent-from)' }}
-          >
-            <Icon name="plus" size="md" />
-            Criar playlist
-          </button>
+          <div className="mt-3 border-t border-outline-variant pt-2">
+            <button
+              onClick={() => setShowCreate(true)}
+              className="flex min-h-[48px] w-full items-center gap-3 rounded-lg px-3 text-body-medium transition-colors hover:bg-state-hover state-layer"
+              style={{ color: 'var(--accent-from)' }}
+            >
+              <Icon name="plus" size="md" />
+              Criar playlist
+            </button>
+          </div>
       </Modal>
 
       <CreatePlaylistModal
