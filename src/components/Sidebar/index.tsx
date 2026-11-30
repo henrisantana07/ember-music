@@ -180,9 +180,7 @@ function ItemCover({
             className="flex h-7 w-7 items-center justify-center rounded-full shadow-lg"
             style={{ background: 'var(--accent-solid)', color: 'var(--bg-base)' }}
           >
-            <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5v14l11-7z" />
-            </svg>
+            <Icon name="play" size="sm" className="h-3.5 w-3.5" />
           </span>
         </span>
       </button>
@@ -215,22 +213,7 @@ function libraryItemToAlbum(item: LibraryItem): Album {
 function PinnedBadge() {
   return (
     <span className="inline-flex flex-shrink-0 items-center" title="Fixado">
-      <svg
-        className="w-3 h-3"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        style={{ color: 'var(--text-disabled)' }}
-        aria-hidden="true"
-      >
-        <path strokeLinecap="round" strokeLinejoin="round" d="M12 17v5" />
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"
-        />
-      </svg>
+      <Icon name="pin" size="sm" className="h-3 w-3" />
       <span className="sr-only">Fixado</span>
     </span>
   )

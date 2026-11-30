@@ -58,23 +58,23 @@ function FavoriteButton({ track, user }: { track: Track; user?: { id: string } |
         void toggle(track)
       }}
     >
-      <motion.svg
-        {...confirmPopProps(confirmFavorite.controls)}
-        className="w-5 h-5"
-        fill={isFav ? `url(#favTb${track.id.replace(/[^a-zA-Z0-9]/g, '')})` : 'none'}
-        viewBox="0 0 24 24"
-        stroke={isFav ? 'none' : 'currentColor'}
-        strokeWidth={2}
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id={`favTb${track.id.replace(/[^a-zA-Z0-9]/g, '')}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="var(--accent-from)" />
-            <stop offset="100%" stopColor="var(--accent-to)" />
-          </linearGradient>
-        </defs>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-      </motion.svg>
+      <motion.span {...confirmPopProps(confirmFavorite.controls)} className="inline-flex">
+        <svg className="h-0 w-0" aria-hidden="true">
+          <defs>
+            <linearGradient id={`favTb${track.id.replace(/[^a-zA-Z0-9]/g, '')}`} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="var(--accent-from)" />
+              <stop offset="100%" stopColor="var(--accent-to)" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <Icon
+          name="heart"
+          size="md"
+          fill={isFav ? `url(#favTb${track.id.replace(/[^a-zA-Z0-9]/g, '')})` : 'none'}
+          stroke={isFav ? 'none' : 'currentColor'}
+          strokeWidth={2}
+        />
+      </motion.span>
     </IconButton>
   )
 }
@@ -102,9 +102,7 @@ function RowMenu({
         {...menu.triggerProps}
         onClick={(e) => { e.stopPropagation(); menu.toggle() }}
       >
-        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" />
-        </svg>
+        <Icon name="moreVertical" size="md" />
       </IconButton>
       <MenuPresence open={menu.open}>
         <MenuPanel {...menu.panelProps} placement={placement} onClick={(e) => e.stopPropagation()}>
