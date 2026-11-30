@@ -2,6 +2,7 @@
 
 import { Camera, Music } from 'lucide-react'
 import { resolveCover } from '@/lib/playlist/resolveCover'
+import { CoverImage } from '@/components/ui/CoverImage'
 import { PlaylistDefaultCover } from './PlaylistDefaultCover'
 import type { CoverSource } from '@/lib/playlist/resolveCover'
 
@@ -49,10 +50,10 @@ export function PlaylistCover({ playlist, size = 160, className, onClick }: Prop
           </div>
         )
       ) : (
-        <img
-          src={cover.url!}
+        <CoverImage
+          src={cover.url}
           alt="Capa da playlist"
-          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+          className="h-full w-full object-cover"
         />
       )}
 
