@@ -15,6 +15,7 @@ import { useLibraryPreferences } from '@/hooks/use-library-preferences'
 import { usePinnedPlaylists } from '@/hooks/use-pinned-playlists'
 import { AnimatePresence, motion } from 'motion/react'
 import { scrimVariants, drawerVariants, TRANSITION } from '@/lib/motion'
+import { gsap, Flip, useGSAP } from '@/lib/gsap'
 import { FilterChip } from '@/components/ui/FilterChip'
 import { Icon } from '@/components/ui/Icon'
 import { ClassificationMenu } from '@/components/ui/ClassificationMenu'
@@ -239,6 +240,13 @@ export default function Sidebar() {
   const router = useRouter()
   const dropdownRef = useRef<HTMLDivElement>(null)
   const desktopAsideRef = useRef<HTMLElement>(null)
+  /* Escopo do Flip: só a coluna expandida. O rail e o drawer têm superfícies
+     próprias e não entram na mesma captura. */
+  const libraryListRef = useRef<HTMLDivElement>(null)
+  /* Flip precisa do estado ANTES do React mutar o DOM. Os handlers de
+     ordenação, visualização, filtro e busca preenchem este ref; o useGSAP
+     abaixo consome e limpa depois do commit. */
+  const flipStateRef = useRef<ReturnType<typeof Flip.getState> | null>(null)
   const [showDropdown, setShowDropdown] = useState(false)
   const { playlists, loading: playlistsLoading, fetchPlaylists, reset: resetPlaylists } = usePlaylistsStore()
   const { artists, loading: artistsLoading, fetchArtists } = useArtistsStore()
@@ -414,6 +422,62 @@ export default function Sidebar() {
     )
   }, [libraryItems, query, typeFilter, prefs.sort, pinnedIds])
 
+  /**
+   * FLIP — captura ANTES da mudança de estado.
+   *
+   * Um `useEffect` já veria o DOM final e não teria "First" para comparar; por
+   * isso cada handler que altera a lista chama isto antes de `setState`.
+   * `Flip.getState` força qualquer flip em curso a completar, o que também
+   * resolve reordenações rápidas em sequência sem estado visual preso.
+   *
+   * Reduced motion: ligação direta à media query — o Flip é um evento único,
+   * não uma configuração de breakpoint que justifique um `matchMedia`
+   * persistente (que revertendo o contexto poderia devolver os offsets do
+   * "First" aos rows).
+   */
+  function captureFlipState() {
+    const container = libraryListRef.current
+    if (!container || typeof window === 'undefined') return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const rows = container.querySelectorAll<HTMLElement>('[data-flip-id]')
+    if (rows.length) flipStateRef.current = Flip.getState(rows)
+  }
+
+  /* O Flip move somente os rows; o Motion continua dono do container
+     (`RailItem`) e dos chips. Nenhuma das duas bibliotecas escreve a mesma
+     propriedade no mesmo elemento. `transition-colors` nos rows evita que a
+     transição CSS de `all` brigue com os transforms que o GSAP escreve. */
+  useGSAP(() => {
+    const state = flipStateRef.current
+    flipStateRef.current = null
+    if (!state || typeof window === 'undefined') return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const container = libraryListRef.current
+    if (!container) return
+    const targets = container.querySelectorAll<HTMLElement>('[data-flip-id]')
+    if (!targets.length) return
+
+    Flip.from(state, {
+      /* Restringir aos nós presentes depois do commit: os que saíram da
+         lista foram desmontados pelo React e não podem ser animados. */
+      targets,
+      duration: 0.32,
+      ease: 'power2.inOut',
+      /* `scale` em vez de width/height: transform compõe sem refluidar a
+         coluna nem invalidar o scroll do CustomScroll. */
+      scale: true,
+      /* Mesmo teto do `rowStaggerDelay` do Motion: uma lista de 200 itens
+         não pode fazer o usuário esperar a cascata inteira. */
+      stagger: (index) => Math.min(index, 12) * 0.015,
+      onEnter: (entering) => gsap.fromTo(
+        entering,
+        { opacity: 0, y: -6 },
+        { opacity: 1, y: 0, duration: 0.2, stagger: (index) => Math.min(index, 12) * 0.015 },
+      ),
+    })
+  }, { dependencies: [visibleItems, prefs.view], scope: libraryListRef })
+
   const libraryLoading = !userLoading && (playlistsLoading || artistsLoading)
 
   /* Estados de vazio distintos (§8): sem resultados da busca versus coleção vazia. */
@@ -435,8 +499,9 @@ export default function Sidebar() {
       <Link
         key={item.id}
         href={item.href}
+        data-flip-id={item.id}
         aria-current={active ? 'page' : undefined}
-        className={`flex items-center ${compact ? 'gap-2 h-8 px-3' : 'gap-3 h-[64px] px-3'} rounded-lg text-body-medium transition-all duration-200 state-layer ${
+        className={`flex items-center ${compact ? 'gap-2 h-8 px-3' : 'gap-3 h-[64px] px-3'} rounded-lg text-body-medium transition-colors duration-200 state-layer ${
           active
             ? 'font-bold bg-state-hover text-[var(--text-primary)]'
             : 'text-[var(--text-secondary)] hover:bg-state-hover hover:text-[var(--text-primary)]'
@@ -526,7 +591,7 @@ export default function Sidebar() {
       {/* Nova interface da biblioteca — filtros, busca, ordenação e modos de
           visualização operam sobre as stores reais, nunca sobre JSON. */}
       <RailItem show={!collapsed} className="flex-1">
-        <div className="flex-1 min-h-0 flex flex-col">
+        <div ref={libraryListRef} className="flex-1 min-h-0 flex flex-col">
           <div className="flex-none flex items-center justify-between pl-3 pr-1">
             <Link
               href="/biblioteca"
@@ -549,7 +614,10 @@ export default function Sidebar() {
               <FilterChip
                 key={filter.value}
                 selected={typeFilter === filter.value}
-                onClick={() => setTypeFilter(typeFilter === filter.value ? null : filter.value)}
+                onClick={() => {
+                  captureFlipState()
+                  setTypeFilter(typeFilter === filter.value ? null : filter.value)
+                }}
                 className="h-7 flex-shrink-0"
               >
                 {filter.label}
@@ -560,19 +628,27 @@ export default function Sidebar() {
           <div className="flex-none flex items-center justify-between gap-2 min-w-0 pl-3 pr-1">
             <div
               className="flex items-center gap-2 rounded-full px-3 h-8 max-w-[210px] flex-1 min-w-0 outline-none border border-[var(--outline-variant)] focus-within:border-[var(--accent-from)] transition-colors"
-              style={{ backgroundColor: '#2c2620' }}
+              style={{ backgroundColor: 'var(--surface-container-highest)' }}
             >
               <Icon name="search" size="sm" />
               <input
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  captureFlipState()
+                  setQuery(e.target.value)
+                }}
                 placeholder="Buscar na biblioteca"
                 aria-label="Buscar músicas, álbuns ou artistas"
                 className="flex-1 min-w-0 h-7 bg-transparent border-none outline-none text-sm text-[var(--text-primary)] placeholder:text-[var(--text-disabled)] focus:ring-0 focus-visible:outline-none max-w-[140px]"
                 style={{ outline: 'none' }}
               />
             </div>
-            <ClassificationMenu sort={prefs.sort} view={prefs.view} onSortChange={(s) => updatePrefs({ sort: s })} onViewChange={(v) => updatePrefs({ view: v })} />
+            <ClassificationMenu
+              sort={prefs.sort}
+              view={prefs.view}
+              onSortChange={(s) => { captureFlipState(); updatePrefs({ sort: s }) }}
+              onViewChange={(v) => { captureFlipState(); updatePrefs({ view: v }) }}
+            />
           </div>
 
           <CustomScroll className="px-2 pb-2 space-y-0.5" wrapperClassName="flex-1 min-h-0" role="list" ariaLabel="Itens da biblioteca">
@@ -582,7 +658,7 @@ export default function Sidebar() {
                 title="Sem resultados"
                 description={`Nada encontrado${query ? ` para "${query}"` : ''}.`}
                 className="py-8"
-                action={{ label: 'Limpar filtros', onClick: () => { setQuery(''); setTypeFilter(null) } }}
+                action={{ label: 'Limpar filtros', onClick: () => { captureFlipState(); setQuery(''); setTypeFilter(null) } }}
               />
             )}
             {!libraryLoading && emptyLibrary && (
@@ -602,8 +678,9 @@ export default function Sidebar() {
                       <Link
                         key={item.id}
                         href={item.href}
+                        data-flip-id={item.id}
                         aria-current={active ? 'page' : undefined}
-                        className={`relative flex flex-col gap-2 p-3 rounded-lg transition-all duration-200 state-layer ${
+                        className={`relative flex flex-col gap-2 p-3 rounded-lg transition-colors duration-200 state-layer ${
                           active
                             ? 'bg-state-hover text-[var(--text-primary)]'
                             : 'text-[var(--text-secondary)] hover:bg-state-hover hover:text-[var(--text-primary)]'

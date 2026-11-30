@@ -66,7 +66,7 @@ export function ClassificationMenu({ sort, view, onSortChange, onViewChange }: C
       </summary>
       <div
         className="absolute top-full right-0 mt-1 rounded-xl shadow-elevation-2 py-1 z-[70] border border-outline-variant overflow-hidden"
-        style={{ backgroundColor: '#121212', transformOrigin: 'top right', width: '220px' }}
+        style={{ backgroundColor: 'var(--bg-elevated)', transformOrigin: 'top right', width: '220px' }}
         role="menu"
       >
         <div className="px-3 pt-2 pb-1 text-label-small " style={{ color: 'var(--text-disabled)' }}>Classificar por</div>
@@ -77,7 +77,7 @@ export function ClassificationMenu({ sort, view, onSortChange, onViewChange }: C
               <button
                 type="button"
                 key={item.id}
-                style={active ? { color: 'white' } : undefined}
+                style={active ? { color: 'var(--text-primary)' } : undefined}
                 onClick={() => {
                   onSortChange(item.id as Exclude<SortOption, 'custom'>)
                   close()
@@ -86,11 +86,11 @@ export function ClassificationMenu({ sort, view, onSortChange, onViewChange }: C
                   `w-full min-h-[36px] inline-flex items-center gap-2 px-3 text-left ` +
                   `transition-colors duration-200 rounded-md ` +
                   (active
-                    ? 'bg-state-hover text-white font-semibold'
+                    ? 'bg-state-hover text-[var(--text-primary)] font-semibold'
                     : 'text-[var(--text-secondary)] hover:bg-state-hover hover:text-[var(--text-primary)]')
                 }
               >
-                <span className="flex-1 truncate text-label-large" style={active ? { color: 'white' } : undefined}>{item.label}</span>
+                <span className="flex-1 truncate text-label-large" style={active ? { color: 'var(--text-primary)' } : undefined}>{item.label}</span>
                 {active && (
                   <Icon name="check" size="sm" className="h-3.5 w-3.5" />
                 )}
@@ -114,12 +114,12 @@ export function ClassificationMenu({ sort, view, onSortChange, onViewChange }: C
                 className={
                   `min-h-[34px] inline-flex items-center justify-center rounded-md transition-colors duration-200 ` +
                   (active
-                    ? 'bg-state-hover text-white font-semibold'
+                    ? 'bg-state-hover text-[var(--text-primary)] font-semibold'
 
                     : 'text-[var(--text-secondary)] hover:bg-state-hover hover:text-[var(--text-primary)]')
                 }
                 aria-label={option.title}
-                style={active ? { color: 'white' } : undefined}
+                style={active ? { color: 'var(--text-primary)' } : undefined}
               >
                 <Icon name={option.icon} size="md" />
               </button>
