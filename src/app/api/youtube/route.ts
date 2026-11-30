@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
 import {
   MUSIC_GENRES,
   getYouTubeAlbum,
@@ -11,6 +12,7 @@ import {
   searchYouTubeGenre,
   searchYouTubePlaylists,
   YOUTUBE_SEARCH_CACHE_TTL,
+  getCacheKey,
 } from '@/lib/youtube-service'
 
 const RATE_LIMIT = 120
@@ -123,7 +125,33 @@ export async function GET(request: NextRequest) {
       }
 
       case 'genres': {
-        return json({ results: MUSIC_GENRES })
+        /* Capas vêm do cache de busca que o app já mantém no Supabase — zero
+           chamadas novas à API do YouTube. Sem cache, o cliente cai no glifo. */
+        const covers = new Map<string, string>()
+        try {
+          const supabase = await createClient()
+          const keys = MUSIC_GENRES.map((genre) => getCacheKey(genre.name))
+          const { data } = await supabase
+            .from('youtube_search_cache')
+            .select('query_key, results')
+            .in('query_key', keys)
+          for (const row of data ?? []) {
+            const items = row.results
+            if (!Array.isArray(items)) continue
+            const first = items[0]
+            if (first && typeof first === 'object' && !Array.isArray(first) && 'image' in first && typeof first.image === 'string') {
+              covers.set(row.query_key, first.image)
+            }
+          }
+        } catch {
+          /* Cache indisponível não impede o catálogo de gêneros. */
+        }
+        return json({
+          results: MUSIC_GENRES.map((genre) => ({
+            ...genre,
+            image: covers.get(getCacheKey(genre.name)) ?? null,
+          })),
+        })
       }
 
       case 'genre-tracks': {

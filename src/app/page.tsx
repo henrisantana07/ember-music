@@ -420,7 +420,7 @@ function HomeContent() {
                     className="relative block p-3 rounded-xl text-center transition-transform hover:scale-105 overflow-hidden"
                     style={{ backgroundColor: 'var(--bg-elevated)' }}
                   >
-                    <GenreArt name={genre.name} image={genre.image} className="w-full aspect-square rounded-lg mb-2" />
+                    <GenreArt name={genre.name} image={genre.image} className="relative w-full aspect-square rounded-lg mb-2" />
                     <p className="text-body-medium font-semibold truncate">{genre.name}</p>
                   </Link>
                 </CarouselItem>

@@ -14,7 +14,7 @@ export function GenreArt({ name, image, className = '' }: GenreArtProps) {
   const gradient = getGenreGradient(name)
   return (
     <div
-      className={`relative overflow-hidden ${className}`}
+      className={`overflow-hidden ${className}`}
       style={{ background: `linear-gradient(135deg, ${gradient.from}, ${gradient.to})` }}
       aria-hidden="true"
     >
