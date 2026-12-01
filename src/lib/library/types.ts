@@ -18,7 +18,8 @@ import { resolveCover } from '@/lib/playlist/resolveCover'
  */
 export type LibraryItemType = 'playlist' | 'artist' | 'album' | 'liked' | 'favorite'
 
-export type LibraryView = 'compact' | 'list' | 'grid'
+/** `grid` = 3 colunas (compacta); `gridStandard` = 2 colunas (padrão). */
+export type LibraryView = 'compact' | 'list' | 'grid' | 'gridStandard'
 
 /**
  * Ordenações suportadas pelos campos realmente existentes:

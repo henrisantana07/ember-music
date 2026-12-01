@@ -6,7 +6,7 @@ import type { LibrarySort, LibraryView } from '@/lib/library/types'
 import { Icon, type IconName } from './Icon'
 
 export type SortOption = 'recent' | 'added' | 'alphabetical' | 'creator' | 'custom'
-export type ViewOption = 'compact' | 'list' | 'grid' | 'expand'
+export type ViewOption = 'compact' | 'list' | 'grid' | 'gridStandard' | 'expand'
 
 export interface ClassificationMenuProps {
   sort: LibrarySort
@@ -23,9 +23,10 @@ const SORT_ITEMS: readonly { id: SortOption; label: string }[] = [
 ]
 
 const VIEW_ITEMS: readonly { id: ViewOption; title: string; icon: IconName }[] = [
-  { id: 'compact', title: 'Compact', icon: 'menu' },
+  { id: 'compact', title: 'Compacta', icon: 'menu' },
   { id: 'list', title: 'Lista detalhada', icon: 'list' },
-  { id: 'grid', title: 'Grade compacta', icon: 'grid' },
+  { id: 'gridStandard', title: 'Grade padrão', icon: 'grid' },
+  { id: 'grid', title: 'Grade compacta', icon: 'gridCompact' },
 ]
 
 export function ClassificationMenu({ sort, view, onSortChange, onViewChange }: ClassificationMenuProps) {

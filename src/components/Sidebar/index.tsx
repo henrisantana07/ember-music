@@ -495,10 +495,14 @@ export default function Sidebar() {
     if (searchOpen) searchInputRef.current?.focus()
   }, { dependencies: [searchOpen], scope: searchShellRef })
 
-  function closeSearch() {
+  /* `restoreFocus` é false quando quem disparou o fechamento foi o próprio
+     blur: nesse caso o usuário já clicou em outra coisa e não devemos puxar o
+     foco de volta para a lupa. */
+  function closeSearch(restoreFocus = true) {
+    captureFlipState()
     setQuery('')
     setSearchOpen(false)
-    searchButtonRef.current?.focus()
+    if (restoreFocus) searchButtonRef.current?.focus()
   }
 
   const libraryLoading = !userLoading && (playlistsLoading || artistsLoading)
@@ -680,8 +684,17 @@ export default function Sidebar() {
                 onKeyDown={(e) => {
                   if (e.key !== 'Escape') return
                   e.stopPropagation()
-                  if (query) setQuery('')
-                  else closeSearch()
+                  if (query) {
+                    captureFlipState()
+                    setQuery('')
+                  } else {
+                    closeSearch()
+                  }
+                }}
+                onBlur={(e) => {
+                  /* Os botões da própria busca não contam como "saída". */
+                  if (e.relatedTarget && searchShellRef.current?.contains(e.relatedTarget as Node)) return
+                  closeSearch(false)
                 }}
                 placeholder="Nome, artista ou playlist"
                 aria-label="Buscar músicas, álbuns ou artistas"
@@ -731,8 +744,8 @@ export default function Sidebar() {
               />
             )}
             {!libraryLoading && !noResults && !emptyLibrary && (
-              prefs.view === 'grid' ? (
-                <div className="grid grid-cols-3 gap-3">
+              prefs.view === 'grid' || prefs.view === 'gridStandard' ? (
+                <div className={prefs.view === 'gridStandard' ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-3 gap-3'}>
                   {visibleItems.map(item => {
                     const active = pathname === item.href
                     return (
@@ -741,7 +754,9 @@ export default function Sidebar() {
                         href={item.href}
                         data-flip-id={item.id}
                         aria-current={active ? 'page' : undefined}
-                        className={`relative flex flex-col gap-2 p-3 rounded-lg transition-colors duration-200 state-layer ${
+                        className={`relative flex flex-col gap-2 rounded-lg transition-colors duration-200 state-layer ${
+                          prefs.view === 'gridStandard' ? 'p-4' : 'p-3'
+                        } ${
                           active
                             ? 'bg-state-hover text-[var(--text-primary)]'
                             : 'text-[var(--text-secondary)] hover:bg-state-hover hover:text-[var(--text-primary)]'

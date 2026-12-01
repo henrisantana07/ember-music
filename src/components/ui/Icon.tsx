@@ -3,7 +3,7 @@
 import type { SVGProps } from 'react'
 import {
   AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, Camera, Check, ChevronDown, ChevronLeft, ChevronRight,
-  CircleAlert, Clock, Compass, Copy, Earth, ExternalLink, Folder, FolderOpen, FolderPlus, Grid2X2, Heart, House, Info, Link2, List, LockKeyhole, Maximize2, Menu,
+  CircleAlert, Clock, Compass, Copy, Earth, ExternalLink, Folder, FolderOpen, FolderPlus, Grid2X2, Grid3x3, Heart, House, Info, Link2, List, LockKeyhole, Maximize2, Menu,
   Minimize2, MoreHorizontal, MoreVertical, Music, Pause, Pencil, Pin, Play, Plus, RefreshCw, Repeat,
   Search, Share2, Shuffle, SkipBack, SkipForward, Square, Trash2, Upload, User, Volume2, WifiOff, X,
 } from 'lucide-react'
@@ -23,6 +23,7 @@ const ICONS = {
   moreHorizontal: MoreHorizontal,
   moreVertical: MoreVertical,
   grid: Grid2X2,
+  gridCompact: Grid3x3,
   list: List,
   user: User,
   chevronDown: ChevronDown,

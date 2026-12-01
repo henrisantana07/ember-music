@@ -25,7 +25,7 @@ interface LibraryPrefs {
 
 const STORAGE_KEY = 'ember:library-prefs'
 
-const VIEWS: LibraryView[] = ['compact', 'list', 'grid']
+const VIEWS: LibraryView[] = ['compact', 'list', 'grid', 'gridStandard']
 const SORTS: LibrarySort[] = ['recent', 'added', 'alphabetical', 'creator']
 
 const DEFAULTS: LibraryPrefs = { view: 'list', sort: 'recent' }
