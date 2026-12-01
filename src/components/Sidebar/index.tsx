@@ -14,8 +14,8 @@ import { useAvatar } from '@/hooks/use-avatar'
 import { useLibraryPreferences } from '@/hooks/use-library-preferences'
 import { usePinnedPlaylists } from '@/hooks/use-pinned-playlists'
 import { AnimatePresence, motion } from 'motion/react'
-import { scrimVariants, drawerVariants, TRANSITION } from '@/lib/motion'
-import { Flip, useGSAP, prefersReducedMotion } from '@/lib/gsap'
+import { scrimVariants, drawerVariants, TRANSITION, DURATION } from '@/lib/motion'
+import { gsap, Flip, useGSAP, prefersReducedMotion } from '@/lib/gsap'
 import { FilterChip } from '@/components/ui/FilterChip'
 import { Icon } from '@/components/ui/Icon'
 import { ClassificationMenu } from '@/components/ui/ClassificationMenu'
@@ -247,6 +247,9 @@ export default function Sidebar() {
      ordenação, visualização, filtro e busca preenchem este ref; o useGSAP
      abaixo consome e limpa depois do commit. */
   const flipStateRef = useRef<ReturnType<typeof Flip.getState> | null>(null)
+  const searchShellRef = useRef<HTMLDivElement>(null)
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  const searchButtonRef = useRef<HTMLButtonElement>(null)
   const [showDropdown, setShowDropdown] = useState(false)
   const { playlists, loading: playlistsLoading, fetchPlaylists, reset: resetPlaylists } = usePlaylistsStore()
   const { artists, loading: artistsLoading, fetchArtists } = useArtistsStore()
@@ -258,6 +261,8 @@ export default function Sidebar() {
   // Filtro de tipo: seleção única, removível — clicar no chip ativo limpa (§5.1).
   const [typeFilter, setTypeFilter] = useState<LibraryItemType | null>(null)
   const [query, setQuery] = useState('')
+  /* A lupa é só ícone até ser acionada: o campo ocupa espaço quando faz sentido. */
+  const [searchOpen, setSearchOpen] = useState(false)
 
   /* Favoritos reais da tabela `favorites` — a sidebar mostra as faixas, não
      só a contagem do atalho "Músicas curtidas". */
@@ -473,6 +478,29 @@ export default function Sidebar() {
     })
   }, { dependencies: [visibleItems, prefs.view], scope: libraryListRef, revertOnUpdate: true })
 
+  /**
+   * Busca em reveal: um único `gsap.to()` de largura responde ao clique da
+   * lupa. Largura é propriedade de layout, mas é uma transição pontual de
+   * interação — a única forma de o campo aparecer sem reservar espaço
+   * invisível quando está fechado. Reduced motion zera a duração.
+   */
+  useGSAP(() => {
+    const shell = searchShellRef.current
+    if (!shell) return
+    gsap.to(shell, {
+      width: searchOpen ? 210 : 40,
+      duration: prefersReducedMotion() ? 0 : DURATION.standard,
+      ease: 'power2.out',
+    })
+    if (searchOpen) searchInputRef.current?.focus()
+  }, { dependencies: [searchOpen], scope: searchShellRef })
+
+  function closeSearch() {
+    setQuery('')
+    setSearchOpen(false)
+    searchButtonRef.current?.focus()
+  }
+
   const libraryLoading = !userLoading && (playlistsLoading || artistsLoading)
 
   /* Estados de vazio distintos (§8): sem resultados da busca versus coleção vazia. */
@@ -622,21 +650,59 @@ export default function Sidebar() {
 
           <div className="flex-none flex items-center justify-between gap-2 min-w-0 pl-3 pr-1">
             <div
-              className="flex items-center gap-2 rounded-full px-3 h-8 max-w-[210px] flex-1 min-w-0 outline-none border border-[var(--outline-variant)] focus-within:border-[var(--accent-from)] transition-colors"
+              ref={searchShellRef}
+              className="flex h-10 w-10 flex-shrink-0 items-center overflow-hidden rounded-full border border-[var(--outline-variant)] transition-colors focus-within:border-[var(--accent-from)]"
               style={{ backgroundColor: 'var(--surface-container-highest)' }}
             >
-              <Icon name="search" size="sm" />
+              <button
+                ref={searchButtonRef}
+                type="button"
+                onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
+                aria-expanded={searchOpen}
+                aria-controls="sidebar-library-search"
+                aria-label={searchOpen ? 'Fechar busca na biblioteca' : 'Buscar na biblioteca'}
+                className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full transition-colors hover:bg-state-hover state-layer"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                <Icon name="search" size="sm" />
+              </button>
               <input
+                ref={searchInputRef}
+                id="sidebar-library-search"
+                type="text"
+                inputMode="search"
                 value={query}
+                tabIndex={searchOpen ? 0 : -1}
                 onChange={(e) => {
                   captureFlipState()
                   setQuery(e.target.value)
                 }}
-                placeholder="Buscar na biblioteca"
+                onKeyDown={(e) => {
+                  if (e.key !== 'Escape') return
+                  e.stopPropagation()
+                  if (query) setQuery('')
+                  else closeSearch()
+                }}
+                placeholder="Nome, artista ou playlist"
                 aria-label="Buscar músicas, álbuns ou artistas"
-                className="flex-1 min-w-0 h-7 bg-transparent border-none outline-none text-sm text-[var(--text-primary)] placeholder:text-[var(--text-disabled)] focus:ring-0 focus-visible:outline-none max-w-[140px]"
-                style={{ outline: 'none' }}
+                className="min-w-0 flex-1 bg-transparent pr-2 text-body-medium outline-none placeholder:text-[var(--text-disabled)]"
+                style={{ color: 'var(--text-primary)', outline: 'none' }}
               />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    captureFlipState()
+                    setQuery('')
+                    searchInputRef.current?.focus()
+                  }}
+                  aria-label="Limpar busca na biblioteca"
+                  className="mr-1 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md transition-colors hover:bg-state-hover state-layer"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  <Icon name="close" size="sm" />
+                </button>
+              )}
             </div>
             <ClassificationMenu
               sort={prefs.sort}
