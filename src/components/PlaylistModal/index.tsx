@@ -247,7 +247,7 @@ export function PlaylistModal({ open, onClose, track }: PlaylistModalProps) {
                 }}
                 placeholder="Nome da playlist"
                 className="min-w-0 flex-1 bg-transparent text-body-medium outline-none"
-                style={{ color: 'var(--text-primary)' }}
+                style={{ color: 'var(--text-primary)', outline: 'none' }}
               />
               {query && (
                 <button
