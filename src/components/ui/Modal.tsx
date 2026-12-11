@@ -42,13 +42,18 @@ export function Modal({
   initialFocusRef,
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null)
+  /* `onClose` costuma ser uma arrow inline: colocá-la nas deps do efeito de foco
+     roubaria o foco do campo a cada tecla digitada. */
+  const onCloseRef = useRef(onClose)
   const titleId = labelledById ?? `modal-title-${title.replace(/\s+/g, '-').toLowerCase()}`
   const descriptionId = `${titleId}-description`
+
+  useEffect(() => { onCloseRef.current = onClose }, [onClose])
 
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && dismissOnEscape) onClose()
+      if (e.key === 'Escape' && dismissOnEscape) onCloseRef.current()
     }
     document.addEventListener('keydown', onKey)
     const prev = document.activeElement as HTMLElement | null
@@ -57,7 +62,7 @@ export function Modal({
       document.removeEventListener('keydown', onKey)
       prev?.focus?.()
     }
-  }, [open, onClose, dismissOnEscape, initialFocusRef])
+  }, [open, dismissOnEscape, initialFocusRef])
 
   /* Portal: um ancestral com `transform` ativo (card-hover no hover, por
      exemplo) vira containing block de `position: fixed` e prenderia o diálogo

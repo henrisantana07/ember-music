@@ -23,7 +23,7 @@ import { useTrackPrev } from '@/hooks/use-player-transport'
 import { extractCoverPalette, type CoverPalette } from '@/lib/color/extractCoverPalette'
 import { cacheCoverPalette, getCachedCoverPalette } from '@/lib/color/coverPaletteCache'
 import { getYouTubeVideoIdFromLink, isValidYouTubeVideoId } from '@/lib/youtube/video-id'
-import FundoVorticeNeural from '@/components/integra/fundo-vortice-neural'
+import { KawarpBackground } from '@/components/Player/KawarpBackground'
 import { logKawarp } from '@/lib/debug/kawarp'
 import { getHighResCoverUrl } from '@/lib/image-utils'
 import { useMenu, MenuPanel, MenuPresence } from '@/components/ui/Menu'
@@ -543,8 +543,7 @@ export default function NowPlaying({ onClose }: { onClose?: () => void }) {
        ele o wrapper do Kawarp (`z-index:-1`) some atrás da hero. Assim o
        canvas não depende de qual chunk de CSS o navegador carregou. */
     isolation: 'isolate',
-    /* O FundoVorticeNeural usa fundo escuro (#000): garante contraste de texto
-       mesmo quando o tema claro global (.theme-light) estiver ativo. */
+    /* Texto claro fixo no painel, mesmo com o tema claro global (.theme-light). */
     '--text-primary': '#F5F1ED',
     '--text-secondary': '#D6D3CF',
     '--text-disabled': '#A8A29A',
@@ -790,13 +789,8 @@ export default function NowPlaying({ onClose }: { onClose?: () => void }) {
           className={`now-cover-panel relative flex-1 ${wideCover ? 'md:flex-1' : 'md:flex-[3]'} flex flex-col min-h-0 overflow-hidden rounded-2xl ${showQueueOnMobile ? 'hidden md:flex' : ''} ${palette ? '' : 'now-cover-panel-empty'} md:transition-[flex-grow] md:duration-[var(--motion-duration-medium)] md:ease-[var(--motion-easing-surface)]`}
           style={panelStyle}
         >
-          <FundoVorticeNeural
-            corA={palette?.primary}
-            corB={palette?.secondary}
-            corRolagem={palette?.tertiary}
-            className="w-full flex-1 min-h-0 rounded-2xl"
-          >
-            <div className="w-full h-full flex flex-col items-center [justify-content:safe_center] gap-2 md:gap-4 overflow-y-auto overflow-x-hidden hide-scrollbar pt-1 md:pt-2 pb-4">
+          <KawarpBackground coverUrl={displayCover} palette={palette} className="rounded-2xl" />
+          <div className="w-full h-full flex flex-col items-center [justify-content:safe_center] gap-2 md:gap-4 overflow-y-auto overflow-x-hidden hide-scrollbar pt-1 md:pt-2 pb-4">
               <div ref={coverRef} className={`now-cover relative flex-shrink-0${queueMinimized || wideCover ? ' now-cover-min' : ''}`} style={{ aspectRatio: '1' }}>
             {baseCover && baseFailed !== currentTrack.id ? (
               <img
@@ -942,7 +936,6 @@ export default function NowPlaying({ onClose }: { onClose?: () => void }) {
             </div>
           </div>
             </div>
-          </FundoVorticeNeural>
         </div>
 
           {/* Painel flush na borda, como a fila do Spotify: `#121212` — o
