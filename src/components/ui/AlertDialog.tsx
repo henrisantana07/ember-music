@@ -44,18 +44,25 @@ export function AlertDialog({
   const descId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
 
+  /* Escape pode se re-inscrever à vontade: só troca a referência do handler. */
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open, onClose])
+
+  /* Foco só na transição open/close — `onClose` muda de identidade a cada
+     render nos chamadores e não deve re-rodar o foco do campo. */
   useEffect(() => {
     if (!open) return
     const previous = document.activeElement as HTMLElement | null
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
-    document.addEventListener('keydown', onKey)
     const firstField = panelRef.current?.querySelector<HTMLElement>('input, textarea, select')
     ;(firstField ?? panelRef.current)?.focus()
     return () => {
-      document.removeEventListener('keydown', onKey)
       previous?.focus?.()
     }
-  }, [open, onClose])
+  }, [open])
 
   if (typeof document === 'undefined') return null
 

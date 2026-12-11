@@ -45,19 +45,27 @@ export function Modal({
   const titleId = labelledById ?? `modal-title-${title.replace(/\s+/g, '-').toLowerCase()}`
   const descriptionId = `${titleId}-description`
 
+  /* Escape pode se re-inscrever à vontade: só troca a referência do handler. */
   useEffect(() => {
-    if (!open) return
+    if (!open || !dismissOnEscape) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && dismissOnEscape) onClose()
+      if (e.key === 'Escape') onClose()
     }
     document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open, onClose, dismissOnEscape])
+
+  /* Foco só na transição open/close. `onClose` NÃO entra aqui: chamadores
+     passam arrow inline, e uma nova identidade a cada tecla re-rodaria o
+     efeito, devolvendo o foco ao painel e travando a digitação em campos. */
+  useEffect(() => {
+    if (!open) return
     const prev = document.activeElement as HTMLElement | null
     ;(initialFocusRef?.current ?? panelRef.current)?.focus()
     return () => {
-      document.removeEventListener('keydown', onKey)
       prev?.focus?.()
     }
-  }, [open, onClose, dismissOnEscape, initialFocusRef])
+  }, [open, initialFocusRef])
 
   /* Portal: um ancestral com `transform` ativo (card-hover no hover, por
      exemplo) vira containing block de `position: fixed` e prenderia o diálogo
