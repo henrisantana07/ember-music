@@ -170,7 +170,6 @@ function SearchResults({ query }: { query: string }) {
 function HomeContent() {
   const [trending, setTrending] = useState<Track[]>([])
   const [genres, setGenres] = useState<Genre[]>([])
-  const [artists, setArtists] = useState<Artist[]>([])
   const [moreTracks, setMoreTracks] = useState<Track[]>([])
   const [moreLoading, setMoreLoading] = useState(false)
   const [loadedGenres, setLoadedGenres] = useState<Set<number>>(new Set())
@@ -203,13 +202,38 @@ function HomeContent() {
     [topArtists, followedImages],
   )
 
+  /* "Artistas do momento" vem das próprias faixas em alta: a busca de canais
+     do YouTube devolve canais comuns (títulos de música, "Popular Music"), não
+     artistas. Reaproveita o fetch de "Em alta" — zero cota extra. */
+  const artists = useMemo(() => {
+    const seen = new Set<string>()
+    return trending
+      .filter((track) => {
+        // O mesmo artista chega com ids distintos e caixa diferente nas faixas
+        // em alta; sem isso a fileira repete "FUERZA REGIDA" / "Fuerza Regida".
+        const key = track.artist_name.trim().toLowerCase()
+        if (!track.artist_id || !key || seen.has(key)) return false
+        seen.add(key)
+        return true
+      })
+      .map((track) => ({
+        id: track.artist_id,
+        name: track.artist_name,
+        image: track.image,
+        image_xl: track.image,
+        followers: 0,
+        genres: [],
+        url: '',
+        website: '',
+      }))
+  }, [trending])
+
   useEffect(() => {
     async function fetchHome() {
       try {
-        const [trendingRes, genresRes, artistsRes] = await Promise.all([
+        const [trendingRes, genresRes] = await Promise.all([
           fetch('/api/youtube?endpoint=featured&limit=12'),
           fetch('/api/youtube?endpoint=genres'),
-          fetch('/api/youtube?endpoint=charts/artists&limit=12'),
         ])
         if (trendingRes.ok) {
           const data = await trendingRes.json()
@@ -219,10 +243,6 @@ function HomeContent() {
           const data = await genresRes.json()
           const all = data.results ?? []
           setGenres(all.filter((g: Genre) => g.name && !g.name.includes('undefined')).slice(0, 20))
-        }
-        if (artistsRes.ok) {
-          const data = await artistsRes.json()
-          setArtists(data.results ?? [])
         }
       } catch (e) {
         console.error('Erro ao carregar página inicial:', e)
