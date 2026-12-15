@@ -49,6 +49,9 @@ const CarouselContext = createContext<CarouselApi | null>(null)
  */
 const REVEAL_OFFSET = 64
 
+/** Quantos itens do catálogo um clique de seta revela. */
+const CAROUSEL_PAGE_SIZE = 4
+
 interface CarouselProps {
   children: ReactNode
   className?: string
@@ -115,11 +118,19 @@ export function Carousel({ children, className = '', cardWidth = 176 }: Carousel
     state.current.direction = direction
     state.current.driven = true
 
-    /* O passo vem da largura REAL do primeiro card: os slots variam entre
-       128, 144, 176 e 208px conforme a seção, e um passo fixo de 176px
-       avançava 0,84 ou 1,38 card. `cardWidth` continua como fallback. */
-    const firstCardWidth = el.firstElementChild?.getBoundingClientRect().width ?? cardWidth
-    const delta = direction === 'left' ? -firstCardWidth : firstCardWidth
+    /* Um clique revela os próximos 4 itens. O passo vem da distância REAL
+       entre os dois primeiros cards (largura + gap-4): os slots variam entre
+       128, 144, 176 e 208px conforme a seção; largura fixa avançava 0,84 ou
+       1,38 card e deixava o 4º item só parcialmente visível. */
+    const first = el.children[0]?.getBoundingClientRect()
+    const second = el.children[1]?.getBoundingClientRect()
+    const step = first && second ? second.left - first.left : (first?.width ?? cardWidth) + 16
+    const requested = (direction === 'left' ? -1 : 1) * step * CAROUSEL_PAGE_SIZE
+    // Perto do fim o scroll real é menor que o pedido; prever o reveal com o
+    // valor cheio animaria cards que nunca chegaram a entrar em cena.
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth)
+    const target = Math.min(maxScroll, Math.max(0, el.scrollLeft + requested))
+    const delta = target - el.scrollLeft
 
     // Which cards does this click actually carry in? Decided here, from real
     // geometry, instead of waiting to see whether an observer happens to catch
